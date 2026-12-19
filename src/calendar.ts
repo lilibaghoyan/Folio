@@ -139,7 +139,7 @@ function hourGrid(s: Stats) {
        "slot:" + (d * DAY + h * 4),
        "",
        "slot",
-       `tabindex="${h === Math.max(d === 0 ? 8 : 0, Math.floor(w.s / 4)) ? 0 : -1}" aria-label="${t("new")} · ${dateLabel(d)} · ${clock(h * 4)} · ${available(data.plan, d * 96 + h * 4) ? t("available") : t("outside")}" ${d * DAY + h * 4 < now || d > horizon ? "disabled" : ""}`,
+       `tabindex="${h === Math.max(d === 0 ? 8 : 0, Math.floor(w.s / 4)) ? 0 : -1}" aria-label="${t("new")} · ${dateLabel(d)} · ${clock(h * 4)} · ${available(data.plan, d * 96 + h * 4) ? t("available") : t("outside")}" ${d > horizon ? "disabled" : ""}`,
      ),
    )
    .join("")}
@@ -221,10 +221,10 @@ function planner() {
 }
 // One-off sessions are part of the calendar plan, not the imported weekly schedule.
 // They remain editable after further timetable imports and reserve time in workload planning.
-function manualSessionForm(session?:CalendarSession){
-  const d = session ? dayOf(session.s) : Math.max(0, Math.min(horizon,day));
-  const start = session ? clock(session.s) : '10:00';
-  const end = session ? clock(session.e) : '11:30';
+function manualSessionForm(session?:CalendarSession, q?:number){
+  const d = session ? dayOf(session.s) : (q === undefined ? Math.min(horizon,day) : dayOf(q));
+  const start = session ? clock(session.s) : q === undefined ? '10:00' : clock(q);
+  const end = session ? clock(session.e) : q === undefined ? '11:30' : clock(Math.min(q+4,dayOf(q)*96+95));
   form(session?'editManualSession':'addManualSession',
     `${field('sessionTitle',input('sessionTitle',session?.title || '', 'text','required maxlength="100"'))}
      ${field('subject',select('subject','subject',subjectOptions(),session?.c ?? -1))}
@@ -235,7 +235,7 @@ function manualSessionForm(session?:CalendarSession){
      ${field('lecturer',input('lecturer',session?.lecturer||'','text','maxlength="100"'))}
      <small>${t('manualSessionHint')}</small>`, 'save', f=>{
        const date=parseDay(str(f,'date')),begin=parseClock(str(f,'start')),finish=parseClock(str(f,'end'));
-       if(!Number.isInteger(date)||date<0||date>horizon) return 'future';
+       if(!Number.isInteger(date)||date>horizon) return 'future';
        if(!Number.isInteger(begin)||!Number.isInteger(finish)||begin<0||finish>96||finish<=begin||finish-begin>48) return 'interval';
        const title=str(f,'sessionTitle'),c=Number(f.get('subject'));
        if(!title||!Number.isInteger(c)||!visible(c,who))return 'required';
