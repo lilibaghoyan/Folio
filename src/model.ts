@@ -93,7 +93,8 @@ type ClassRow = {course: string; weekday: number; start: string; end: string; ro
 type ClassMeeting = ClassRow & {c:number; from:number; to:number};
 type CustomCourse = {id:number; name:string};
 type SharedFile = {id:string; c:number; title:string; kind:string; file:string; filename:string; author:string; year:number; date:string; access:string; source?:"official"|"student"; origin?:string; demo?:boolean; preview?:string; demoVotes?:number; archivedDemo?:boolean; comments?:{author:string;year:number;body:string;demo?:boolean;replyTo?:number;votes?:number;time?:string}[]};
-type Plan = { timetable?: ClassMeeting[]; tasks: Task[]; weekly: Slot[]; exceptions: Record<number, Slot> };
+type CalendarSession = Slot & {id:number;c:number;title:string;room:string;lecturer:string;sessionType:string};
+type Plan = { timetable?: ClassMeeting[]; sessions?: CalendarSession[]; tasks: Task[]; weekly: Slot[]; exceptions: Record<number, Slot> };
 type Profile = { u: number; prog: number; year: number; enrolled: number[] };
 type Post = {
   thread: string;
@@ -423,6 +424,7 @@ function classSlots(p: Plan, who: Profile) {
 function blocks(p: Plan, who: Profile) {
   return [
     ...classSlots(p,who).map(w=>({s:Math.floor(w.s),e:Math.ceil(w.e)})),
+    ...(p.sessions || []).filter(s=>visible(s.c,who)).map(s=>({s:s.s,e:s.e})),
     ...active(p, who)
       .filter((t) => t.fixed)
       .flatMap((t) => t.slots),

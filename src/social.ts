@@ -1,4 +1,5 @@
-type ChatMessage={body:string;mine:boolean;time:string};
+type ChatAttachment8={id:string;name:string;mime:string;size:number;storage:'db'|'local'|'session';inline?:string};
+type ChatMessage={body:string;mine:boolean;time:string;attachment?:ChatAttachment8};
 type FocusSession={seconds:number;date:string;course:string};
 type FocusState={duration:number;remaining:number;end?:number;started?:number;elapsed:number;mode:'work'|'break';course:string};
 type SocialData={chats:Record<string,ChatMessage[]>;share:boolean;sessions:FocusSession[];timer?:FocusState;read:string[]};
@@ -19,14 +20,50 @@ const chatSeed:Record<string,ChatMessage[]>={
 };
 function social(){return data.social ||= {chats:structuredClone(chatSeed),share:false,sessions:[],read:[]};}
 let chatWith='Լիլիթ Ավագյան';
+let draftChatFile8:File|undefined;
+let draftChatWith8='';
 function dmButton(name:string){return btn('dm:'+encodeURIComponent(name),icon('talk'),'dmIcon8',`aria-label="${esc(t('messagePerson')+' '+name)}" title="${esc(t('messagePerson')+' '+name)}"`);}
-function openDM(name:string){chatWith=name;const s=social();s.chats[name] ||= [];if(!s.read.includes(name))s.read.push(name);persist();go('messages');}
+function openDM(name:string){draftChatFile8=undefined;draftChatWith8=name;chatWith=name;const s=social();s.chats[name] ||= [];if(!s.read.includes(name))s.read.push(name);persist();go('messages');}
 function chatList(){return Array.from(new Set([...Object.keys(social().chats),...socialFriends.map(x=>x.name)]));}
-function messagesView(){const s=social(),names=chatList();if(!names.includes(chatWith))chatWith=names[0];const msgs=s.chats[chatWith]||[],friend=socialFriends.find(x=>x.name===chatWith);return title(t('messages'),t('messagesSub'))+`<p class="communityNotice7">${t('socialDemo')}</p><div class="chatLayout8"><aside class="chatList8"><h2>${t('conversations')}</h2><label class="search">${icon('search')}<input id="chatSearch8" placeholder="${t('findClassmates')}" aria-label="${t('findClassmates')}"></label><div id="chatContacts8">${names.map(name=>{const items=s.chats[name]||[],last=items[items.length-1];return btn('dm:'+encodeURIComponent(name),`${avatar(name)}<span><b>${esc(name)}</b><small>${esc(last?.body||t('startConversation'))}</small></span><small>${esc(last?.time||'')}</small>`,'chatContact8 '+(chatWith===name?'active8':''),`data-contact="${esc(name)}"`);}).join('')}</div></aside><section class="chatPanel8"><div class="chatHeader8">${avatar(chatWith)}<div><h2>${esc(chatWith)}</h2><small>${friend?t(friend.status)+' · '+esc(friend.subject):t('classmate')}</small></div><div class="chatHeadActions8">${btn('inviteStudy',icon('clock')+t('inviteStudy'),'secondary')}${btn('contributor:'+encodeURIComponent(chatWith),t('profile'),'secondary')}</div></div><div id="chatScroll8" class="chatScroll8"><div class="chatDate8">${t('demoConversation')}</div>${msgs.map(m=>`<div class="bubbleRow8 ${m.mine?'mine8':''}">${m.mine?'':avatar(chatWith)}<div class="bubble8"><p>${esc(m.body)}</p><small>${esc(m.time)}${m.mine?' · '+t('savedLocal8'):''}</small></div></div>`).join('')||`<p class="empty">${t('startConversation')}</p>`}</div><div class="chatComposer8"><textarea id="chatText8" rows="2" placeholder="${t('writeMessage')}" aria-label="${t('writeMessage')}"></textarea>${btn('dmSend',t('sendMessage')+icon('arrow'),'primary')}</div><small class="chatFoot8">${t('localMessage')}</small></section></div>`;}
+function messagesView(){const s=social(),names=chatList();if(!names.includes(chatWith))chatWith=names[0];const msgs=s.chats[chatWith]||[],friend=socialFriends.find(x=>x.name===chatWith);return title(t('messages'),t('messagesSub'))+`<p class="communityNotice7">${t('socialDemo')}</p><div class="chatLayout8"><aside class="chatList8"><h2>${t('conversations')}</h2><label class="search">${icon('search')}<input id="chatSearch8" placeholder="${t('findClassmates')}" aria-label="${t('findClassmates')}"></label><div id="chatContacts8">${names.map(name=>{const items=s.chats[name]||[],last=items[items.length-1];return btn('dm:'+encodeURIComponent(name),`${avatar(name)}<span><b>${esc(name)}</b><small>${esc(last?.body||last?.attachment?.name||t('startConversation'))}</small></span><small>${esc(last?.time||'')}</small>`,'chatContact8 '+(chatWith===name?'active8':''),`data-contact="${esc(name)}"`);}).join('')}</div></aside><section class="chatPanel8"><div class="chatHeader8">${avatar(chatWith)}<div><h2>${esc(chatWith)}</h2><small>${friend?t(friend.status)+' · '+esc(friend.subject):t('classmate')}</small></div><div class="chatHeadActions8">${btn('inviteStudy',icon('clock')+t('inviteStudy'),'secondary')}${btn('contributor:'+encodeURIComponent(chatWith),t('profile'),'secondary')}</div></div><div id="chatScroll8" class="chatScroll8"><div class="chatDate8">${t('demoConversation')}</div>${msgs.map(m=>`<div class="bubbleRow8 ${m.mine?'mine8':''}">${m.mine?'':avatar(chatWith)}<div class="bubble8">${m.body?`<p>${esc(m.body)}</p>`:''}${m.attachment?btn('dmOpenFile:'+m.attachment.id,icon('paperclip')+`<span><b>${esc(m.attachment.name)}</b><small>${size9(m.attachment.size)}</small></span>`,'chatBubbleFile8',`aria-label="${esc(t('openAttachment8')+' '+m.attachment.name)}"`):''}<small>${esc(m.time)}${m.mine?' · '+t('savedLocal8'):''}</small></div></div>`).join('')||`<p class="empty">${t('startConversation')}</p>`}</div><div class="chatComposer8"><input id="chatFile8" class="chatHiddenFile8" type="file" aria-label="${t('attachFile8')}" tabindex="-1"><div class="chatComposerLine8">${btn('dmAttach',icon('paperclip'),'chatAttach8',`aria-label="${t('attachFile8')}" title="${t('attachFile8')}"`)}<textarea id="chatText8" rows="2" placeholder="${t('writeMessage')}" aria-label="${t('writeMessage')}"></textarea>${btn('dmSend',t('sendMessage')+icon('arrow'),'primary')}</div><div id="chatDraft8" class="chatDraft8" aria-live="polite">${draftChatFile8&&draftChatWith8===chatWith?chatDraftLabel8():''}</div></div><small class="chatFoot8">${t('localMessage')} ${t('attachmentDemo8')}</small></section></div>`;}
 function inviteStudy(){const s=social();(s.chats[chatWith] ||= []).push({mine:true,body:'Արի մի հատ 25 րոպե միասին պարապենք Focus Room-ում։',time:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})});persist();render(false);toast(t('inviteLocal'));}
 function focusCourseOpen(c:number){const f=focusState();if(!f.end&&!f.elapsed)f.course=String(c);persist();go('focus');}
 function scrollChat(){const el=document.querySelector<HTMLElement>('#chatScroll8');if(el)el.scrollTop=el.scrollHeight;}
-function sendDM(){const el=document.querySelector<HTMLTextAreaElement>('#chatText8');const body=el?.value.trim();if(!body)return;const s=social();(s.chats[chatWith] ||= []).push({mine:true,body,time:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})});persist();render(false);document.querySelector<HTMLElement>('#chatText8')?.focus();}
+function chatDraftLabel8(){return draftChatFile8?`<span>${icon('paperclip')} <b>${esc(draftChatFile8.name)}</b> · ${size9(draftChatFile8.size)} ${btn('dmRemoveFile',icon('close'),'chatDraftRemove8',`aria-label="${t('removeAttachment8')}" title="${t('removeAttachment8')}"`)}</span>`:'';}
+function selectChatFile8(file?:File){
+ if(!file)return;
+ if(file.size>10*1024*1024){toast(t('attachmentTooLarge8'));return;}
+ draftChatFile8=file;draftChatWith8=chatWith;
+ const preview=document.querySelector<HTMLElement>('#chatDraft8');if(preview)preview.innerHTML=chatDraftLabel8();
+}
+function removeChatFile8(){draftChatFile8=undefined;const input=document.querySelector<HTMLInputElement>('#chatFile8');if(input)input.value='';const draft=document.querySelector<HTMLElement>('#chatDraft8');if(draft)draft.innerHTML='';}
+async function saveChatFile8(file:File):Promise<ChatAttachment8>{
+ const id='chat-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+ const a:ChatAttachment8={id,name:file.name,mime:file.type,size:file.size,storage:'session'};
+ try{await fileDB9('readwrite',s=>s.put(file,id));a.storage='db';}
+ catch{if(file.size<=256*1024&&canStore9()){try{a.inline=await readData9(file);a.storage='local';}catch{}}
+ if(a.storage==='session')tempFiles9.set(id,file);}
+ return a;
+}
+async function getChatBlob8(a:ChatAttachment8):Promise<Blob|undefined>{
+ if(a.storage==='session')return tempFiles9.get(a.id);
+ if(a.storage==='local'&&a.inline){try{return await (await fetch(a.inline)).blob();}catch{return undefined;}}
+ try{return await fileDB9('readonly',s=>s.get(a.id));}catch{return undefined;}
+}
+function chatAttachment8(id:string){for(const msgs of Object.values(social().chats)){for(const m of msgs){if(m.attachment?.id===id)return m.attachment;}}return undefined;}
+async function downloadChatFile8(id:string){const a=chatAttachment8(id);if(!a)return;const blob=await getChatBlob8(a);if(!blob){toast(t('attachmentUnavailable8'));return;}const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=a.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+async function openChatFile8(id:string){const a=chatAttachment8(id);if(!a)return;const blob=await getChatBlob8(a);
+ let preview='';if(blob){if(/^image\/(png|jpeg|gif|webp)$/.test(a.mime)&&blob.size<=5*1024*1024)preview=`<img class="referenceImage4" src="${esc(await readData9(blob))}" alt="${esc(a.name)}">`;
+ else if(/^text\//.test(a.mime)||/\.(txt|csv|md)$/i.test(a.name))preview=`<pre class="materialPreview7">${esc(await blob.slice(0,12000).text())}</pre>`;}
+ form('openAttachment8',`<h3>${esc(a.name)}</h3><p>${size9(a.size)} · ${t('attachmentDemo8')}</p>${preview||`<p>${t(blob?'downloadToOpen9':'attachmentUnavailable8')}</p>`}`, '',undefined,btn('dmDownloadFile:'+id,icon('download')+t('downloadFile'),'primary',blob?'':'disabled'));
+}
+let sendingChat8=false;
+async function sendDM(){if(sendingChat8)return;const el=document.querySelector<HTMLTextAreaElement>('#chatText8');const body=el?.value.trim()||'';const file=draftChatWith8===chatWith?draftChatFile8:undefined;if(!body&&!file)return;
+ const peer=chatWith,sendBtn=document.querySelector<HTMLButtonElement>('[data-act="dmSend"]');sendingChat8=true;if(sendBtn)sendBtn.disabled=true;
+ try{const attachment=file?await saveChatFile8(file):undefined;const s=social();(s.chats[peer] ||= []).push({mine:true,body,attachment,time:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})});
+ removeChatFile8();persist();if(chatWith===peer){render(false);document.querySelector<HTMLElement>('#chatText8')?.focus();}
+ if(attachment?.storage==='session')toast(t('sessionWarning9'));}catch(e){console.error(e);toast(t('actionFailed'));}finally{sendingChat8=false;if(sendBtn)sendBtn.disabled=false;}}
+document.addEventListener('change',e=>{const el=e.target as HTMLInputElement;if(el.id==='chatFile8'){selectChatFile8(el.files?.[0]);}});
 document.addEventListener('input',e=>{const el=e.target as HTMLInputElement;if(el.id==='chatSearch8'){document.querySelectorAll<HTMLElement>('[data-contact]').forEach(x=>x.hidden=!x.dataset.contact!.toLowerCase().includes(el.value.toLowerCase()));}});
 document.addEventListener('keydown',e=>{if((e.target as HTMLElement).id==='chatText8'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendDM();}});
 function focusState(){const s=social();return s.timer ||= {duration:1500,remaining:1500,elapsed:0,mode:'work',course:''};}

@@ -1600,12 +1600,50 @@ html,body{background:var(--canvas);color:var(--ink)}
 :root .widgets10{gap:20px;align-items:stretch}
 @media(max-width:850px){:root .widgets10{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){:root .dashboardPanel13{padding:16px}:root .dashboardPanel13 .agenda{grid-template-columns:64px minmax(0,1fr);gap:8px;padding:12px 6px}:root .dashboardPanel13 .agenda>span+span{padding-left:9px}:root .dashboardPanel13 h2{font-size:17px}}
+
+/* One-off calendar lessons and safe, responsive chat attachments. */
+:root .event.manualClass{background:var(--soft);color:var(--ink);border-left:3px solid var(--accent);box-shadow:inset 0 0 0 1px var(--line)}
+:root .event.manualClass b{color:var(--ink)}
+.legend .manualClass{border-bottom:2px solid var(--accent);padding-bottom:2px}
+.chatComposer8{display:flex;flex-direction:column;gap:5px}
+.chatComposerLine8{display:flex;align-items:flex-end;gap:8px;min-width:0;width:100%}
+.chatComposerLine8 textarea{flex:1 1 auto;min-width:0;max-width:100%;resize:vertical}
+.chatComposerLine8 .primary{flex:none}
+.chatHiddenFile8{position:absolute!important;width:1px!important;height:1px!important;clip-path:inset(50%);overflow:hidden;opacity:0;pointer-events:none}
+.chatAttach8{height:42px;min-width:42px;display:grid;place-items:center;padding:8px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);cursor:pointer}
+.chatAttach8:hover,.chatAttach8:focus-visible{border-color:var(--accent);outline-offset:2px}
+.chatDraft8:empty{display:none}
+.chatDraft8 span{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+.chatDraft8 b{overflow-wrap:anywhere;min-width:0}
+.chatDraftRemove8{display:inline-grid;place-items:center;padding:4px;border-radius:7px;color:var(--ink);background:var(--soft)}
+.chatBubbleFile8{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-width:0;padding:9px 12px;margin-top:5px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:var(--surface);text-align:left;cursor:pointer}
+.chatBubbleFile8 span{min-width:0;overflow-wrap:anywhere}.chatBubbleFile8 small{display:block;font-size:11px}.chatBubbleFile8 b{font-size:13px}
+@media(max-width:650px){.chatComposerLine8{gap:5px}.chatAttach8{min-width:36px;height:38px;padding:6px}.chatBubbleFile8{max-width:100%}.chatDraft8 span{font-size:12px}}
 </style></head>
 <body>
 <header></header><div id="storage" role="alert"></div><main tabindex="-1">Folio…</main>
 <dialog aria-labelledby="dialogTitle"></dialog><div id="toast" role="status"></div>
 <script>"use strict";
-const translations = `
+const translations = `addManualSession|Add calendar session|Ավելացնել դասացուցակային հանդիպում|Добавить занятие в календарь
+editManualSession|Edit calendar session|Խմբագրել հանդիպումը|Изменить занятие
+manualSession|Calendar session|Օրացույցի հանդիպում|Занятие в календаре
+deleteManualSession|Delete session?|Ջնջե՞լ հանդիպումը|Удалить занятие?
+sessionTitle|Session title|Հանդիպման անվանում|Название занятия
+manualClass|Added session|Ավելացված հանդիպում|Добавленное занятие
+manualSessionHint|One-time session. Kept separately from imported classes; included in workload planning.|Մեկանգամյա հանդիպում․ ներմուծված դասերից առանձին է և հաշվի է առնվում պլանավորման ժամանակ։|Разовое занятие. Не меняет импортированное расписание и учитывается при планировании.
+deleteManualHint|Only this manually added session will be deleted. Imported lessons stay unchanged.|Կջնջվի միայն ձեռքով ավելացված հանդիպումը։ Ներմուծված դասերը չեն փոխվի։|Удалится только это занятие. Импортированные пары останутся без изменений.
+lectureType|Lecture|Դասախոսություն|Лекция
+seminarType|Seminar|Սեմինար|Семинар
+labType|Lab|Լաբորատոր|Лабораторная
+otherType|Other|Այլ|Другое
+attachFile8|Attach file|Կցել ֆայլ|Прикрепить файл
+removeAttachment8|Remove attachment|Հեռացնել կցվածքը|Удалить вложение
+attachmentTooLarge8|Choose a file smaller than 10 MB.|Ընտրեք 10 ՄԲ-ից փոքր ֆայլ։|Выберите файл меньше 10 МБ.
+attachmentReady8|File ready to send|Ֆայլը պատրաստ է ուղարկման|Файл готов к отправке
+attachmentUnavailable8|File is no longer available in this browser.|Ֆայլը հասանելի չէ այս դիտարկչում։|Файл больше недоступен в этом браузере.
+attachmentDemo8|Attachments stay in this browser; they are not sent to classmates.|Կցվածքները մնում են այս դիտարկչում և չեն ուղարկվում համակուրսեցիներին։|Вложения сохраняются в этом браузере и не отправляются одногруппникам.
+openAttachment8|Open attachment|Բացել կցվածքը|Открыть вложение
+fileSize8|Maximum 10 MB|Առավելագույնը՝ 10 ՄԲ|Максимум 10 МБ
 home|Home|Գլխավոր|Главная
 community|Community|Համայնք|Сообщество
 courses|My Courses|Իմ դասերը|Мои курсы
@@ -2412,6 +2450,7 @@ function classSlots(p, who) {
 function blocks(p, who) {
     return [
         ...classSlots(p, who).map(w => ({ s: Math.floor(w.s), e: Math.ceil(w.e) })),
+        ...(p.sessions || []).filter(s => visible(s.c, who)).map(s => ({ s: s.s, e: s.e })),
         ...active(p, who)
             .filter((t) => t.fixed)
             .flatMap((t) => t.slots),
@@ -2594,6 +2633,7 @@ const icons = {
     plus: "M5 12h14M12 5v14",
     back: "M20 12H4m6-6-6 6 6 6",
     file: "M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6m-6 4h4",
+    paperclip: "M20 12.5l-8.5 8.5a6 6 0 0 1-8.5-8.5l9.5-9.5a4 4 0 0 1 5.7 5.7l-9.6 9.6a2 2 0 0 1-2.8-2.8l9-9",
     download: "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
     Community: "M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 3a4 4 0 0 1 0 8m2 4q4 1 4 6",
     Settings: "M9 4l1-2h4l1 2 2 1 3 .2 2 4-2 2v2l2 2-2 4-3-.2-2 1-1 2h-4l-1-2-2-1-3 .2-2-4 2-2v-2l-2-2 2-4L7 5ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0",
@@ -3233,6 +3273,7 @@ let view = "week", day = todayIndex(), pending = -1;
 function events() {
     return [
         ...classSlots(data.plan, who).map((w) => ({ ...w, label: subject(w.meeting.c), act: "classDetail:" + (data.plan.timetable || []).indexOf(w.meeting), c: w.meeting.c, kind: "classEvent", room: w.meeting.room })),
+        ...(data.plan.sessions || []).filter(s => visible(s.c, who)).map(s => ({ ...s, label: s.title, act: "manualSession:" + s.id, kind: "manualClass", room: s.room })),
         ...who.enrolled.filter(hasDeadline).map((c) => ({
             s: deadlines[c],
             e: deadlines[c] + (exams[c] === "exam" ? 8 : 3),
@@ -3345,14 +3386,14 @@ function hourGrid(s) {
                 " · " +
                 e.label +
                 " · " +
-                (e.task || e.kind === "exam" || e.kind === "classEvent" ? period(e) : when(e.s)) +
+                (e.task || e.kind === "exam" || (e.kind === "classEvent" || e.kind === "manualClass") ? period(e) : when(e.s)) +
                 (conflict ? " · " + t("conflict") : "");
             const compact = (count > 1 && view === "week") ||
                 e.kind === "assignment" ||
                 e.kind === "project" ||
                 e.e - e.s < 4;
-            const code = e.kind === "classEvent" ? e.label : e.c >= 0 ? courseCode(e.c) : t(e.kind);
-            return btn(e.act, `<b>${conflict ? icon("warn") : icon(e.kind === "study" ? "My Courses" : e.kind === "fixed" ? "lock" : "flag")} ${compact ? code : view === "day" && e.c >= 0 ? t(e.kind) + " · " + code : t(e.kind)}</b>${compact ? (e.room ? "<span>" + esc(e.room) + "</span>" : "") : "<span>" + e.label + (e.room ? " · " + esc(e.room) : "") + "</span>"}${e.e - e.s >= 3 ? "<small>" + clock(e.s) + (e.task || e.kind === "exam" || e.kind === "classEvent" ? (count > 1 && view === "week" ? "<br>" : "–") + clock(e.e) : "") + "</small>" : ""}${canMove && e.e - e.s > 1 ? '<i class="resize"></i>' : ""}`, "event " +
+            const code = (e.kind === "classEvent" || e.kind === "manualClass") ? e.label : e.c >= 0 ? courseCode(e.c) : t(e.kind);
+            return btn(e.act, `<b>${conflict ? icon("warn") : icon(e.kind === "study" ? "My Courses" : e.kind === "fixed" ? "lock" : "flag")} ${compact ? code : view === "day" && e.c >= 0 ? t(e.kind) + " · " + code : t(e.kind)}</b>${compact ? (e.room ? "<span>" + esc(e.room) + "</span>" : "") : "<span>" + e.label + (e.room ? " · " + esc(e.room) : "") + "</span>"}${e.e - e.s >= 3 ? "<small>" + clock(e.s) + (e.task || e.kind === "exam" || (e.kind === "classEvent" || e.kind === "manualClass") ? (count > 1 && view === "week" ? "<br>" : "–") + clock(e.e) : "") + "</small>" : ""}${canMove && e.e - e.s > 1 ? '<i class="resize"></i>' : ""}`, "event " +
                 e.kind +
                 (conflict ? " collision" : "") +
                 (e.e - e.s < 4 ? " short" : ""), `aria-label="${esc(label)}" title="${esc(label)}" style="top:${(e.s - d * DAY) * unit}px;height:${(e.e - e.s) * unit - 1}px;left:${(100 * lane) / count}%;width:${100 / count}%" ${canMove ? 'draggable="true"' : ""}`);
@@ -3377,7 +3418,7 @@ function planner() {
     const s = inspect(data.plan, who), a = byId(pending);
     return (title(t("planner"), t("private") +
         " · " +
-        dateLabel(todayIndex(), { year: "numeric", month: "long", day: "numeric" }), `<div class="actions">${data.undo ? btn("undo", icon("reset") + t("undo")) : ""}${btn("importTimetable", icon("Planner") + t("importTimetable"), "primary")}${btn("jump", icon("My Courses") + t("tasks"))}${btn("availability", icon("clock") + t("available"), "secondary")}${btn("new", icon("plus") + t("new"), "secondary")}</div>`) +
+        dateLabel(todayIndex(), { year: "numeric", month: "long", day: "numeric" }), `<div class="actions">${data.undo ? btn("undo", icon("reset") + t("undo")) : ""}${btn("importTimetable", icon("Planner") + t("importTimetable"), "primary")}${btn("addManualSession", icon("plus") + t("addManualSession"), "secondary")}${btn("jump", icon("My Courses") + t("tasks"))}${btn("availability", icon("clock") + t("available"), "secondary")}${btn("new", icon("plus") + t("new"), "secondary")}</div>`) +
         (a && !a.done && a.need > total(a.slots)
             ? `<div class="pending">${icon("file")}<b>${taskTitle(a)}</b> · ${mins(a.need - total(a.slots))} · ${t("chooseHour")} ${ib("dismiss", "close", t("close"))}</div>`
             : "") +
@@ -3386,7 +3427,7 @@ function planner() {
             : `<div class="spread">${chip(t("fits"), "green")}${btn("review", t("review"))}</div>`) +
         calNav() +
         (view === "month" ? monthGrid() : hourGrid(s)) +
-        `<div class="legend">${["classEvent", "study", "fixed", "exam", "due", "conflict"].map((k) => `<span class="${k}">${t(k)}</span>`).join("")}</div>
+        `<div class="legend">${["classEvent", "manualClass", "study", "fixed", "exam", "due", "conflict"].map((k) => `<span class="${k}">${t(k)}</span>`).join("")}</div>
  <small>${t("pick")} ${t("buffer")}</small>
  <div class="columns below"><section><h2 id="taskList" tabindex="-1">${t("tasks")}</h2>${data.plan.tasks
             .filter((a) => visible(a.c, who))
@@ -3394,6 +3435,56 @@ function planner() {
             .map(taskRow)
             .join("")}</section>
  <div class="side"><h2>${t("summary")}</h2>${statsView(s)}<p><small>${t("totals")}</small></p></div></div>`);
+}
+// One-off sessions are part of the calendar plan, not the imported weekly schedule.
+// They remain editable after further timetable imports and reserve time in workload planning.
+function manualSessionForm(session) {
+    const d = session ? dayOf(session.s) : Math.max(0, Math.min(horizon, day));
+    const start = session ? clock(session.s) : '10:00';
+    const end = session ? clock(session.e) : '11:30';
+    form(session ? 'editManualSession' : 'addManualSession', `${field('sessionTitle', input('sessionTitle', session?.title || '', 'text', 'required maxlength="100"'))}
+     ${field('subject', select('subject', 'subject', subjectOptions(), session?.c ?? -1))}
+     ${field('date', input('date', iso(d), 'date', 'required'))}
+     <div class="pair">${field('start', input('start', start, 'time', 'required step="900"'))}${field('end', input('end', end, 'time', 'required step="900"'))}</div>
+     ${field('classType', select('sessionType', 'classType', [["lecture", t('lectureType')], ["seminar", t('seminarType')], ["lab", t('labType')], ["other", t('otherType')]], session?.sessionType || 'lecture'))}
+     ${field('room', input('room', session?.room || '', 'text', 'maxlength="80"'))}
+     ${field('lecturer', input('lecturer', session?.lecturer || '', 'text', 'maxlength="100"'))}
+     <small>${t('manualSessionHint')}</small>`, 'save', f => {
+        const date = parseDay(str(f, 'date')), begin = parseClock(str(f, 'start')), finish = parseClock(str(f, 'end'));
+        if (!Number.isInteger(date) || date < 0 || date > horizon)
+            return 'future';
+        if (!Number.isInteger(begin) || !Number.isInteger(finish) || begin < 0 || finish > 96 || finish <= begin || finish - begin > 48)
+            return 'interval';
+        const title = str(f, 'sessionTitle'), c = Number(f.get('subject'));
+        if (!title || !Number.isInteger(c) || !visible(c, who))
+            return 'required';
+        const p = structuredClone(data.plan);
+        p.sessions || (p.sessions = []);
+        const id = session?.id ?? 1 + Math.max(0, ...p.sessions.map(s => s.id));
+        const next = { id, c, title, room: str(f, 'room'), lecturer: str(f, 'lecturer'), sessionType: str(f, 'sessionType'), s: date * 96 + begin, e: date * 96 + finish };
+        const at = p.sessions.findIndex(s => s.id === id);
+        if (at >= 0)
+            p.sessions[at] = next;
+        else
+            p.sessions.push(next);
+        showPlan(p, date);
+    }, session ? btn('deleteManualSession:' + session.id, t('delete'), 'danger') : '');
+}
+function manualSessionDetail(id) {
+    const s = data.plan.sessions?.find(x => x.id === id);
+    if (!s)
+        return;
+    form('manualSession', `<h3>${esc(s.title)}</h3><p>${subject(s.c)} · ${period(s)}</p><p>${t('classType')}: ${t(s.sessionType + 'Type')}<br>${t('room')}: ${esc(s.room || '—')}<br>${t('lecturer')}: ${esc(s.lecturer || '—')}</p><small>${t('manualSessionHint')}</small>`, '', undefined, btn('editManualSession:' + s.id, t('edit'), 'secondary') + btn('deleteManualSession:' + s.id, t('delete'), 'danger'));
+}
+function deleteManualSession(id) {
+    const s = data.plan.sessions?.find(x => x.id === id);
+    if (!s)
+        return;
+    form('deleteManualSession', `<p>${esc(s.title)} · ${period(s)}</p><small>${t('deleteManualHint')}</small>`, 'delete', () => {
+        const p = structuredClone(data.plan);
+        p.sessions = p.sessions?.filter(x => x.id !== id);
+        showPlan(p, day, 'deleted');
+    });
 }
 function showPlan(p, focusDay = day, msg = "updated") {
     commit(data, p);
@@ -3602,7 +3693,7 @@ function eventForm(q, task, index = -1, c = -1, end, dropped = false) {
                             ? deadlines[selectedCourse]
                             : parseDay(str(f, "due")) * 96 +
                                 parseClock(str(f, "dueTime"))))) ||
-                events().some((a) => (a.kind === "exam" || a.kind === "classEvent" || a.task) &&
+                events().some((a) => (a.kind === "exam" || a.kind === "classEvent" || a.kind === "manualClass" || a.task) &&
                     a.s < y &&
                     a.e > x &&
                     !(task && a.task === task && a.index === index))
@@ -4528,19 +4619,139 @@ const chatSeed = {
 };
 function social() { return data.social || (data.social = { chats: structuredClone(chatSeed), share: false, sessions: [], read: [] }); }
 let chatWith = 'Լիլիթ Ավագյան';
+let draftChatFile8;
+let draftChatWith8 = '';
 function dmButton(name) { return btn('dm:' + encodeURIComponent(name), icon('talk'), 'dmIcon8', `aria-label="${esc(t('messagePerson') + ' ' + name)}" title="${esc(t('messagePerson') + ' ' + name)}"`); }
-function openDM(name) { var _a; chatWith = name; const s = social(); (_a = s.chats)[name] || (_a[name] = []); if (!s.read.includes(name))
+function openDM(name) { var _a; draftChatFile8 = undefined; draftChatWith8 = name; chatWith = name; const s = social(); (_a = s.chats)[name] || (_a[name] = []); if (!s.read.includes(name))
     s.read.push(name); persist(); go('messages'); }
 function chatList() { return Array.from(new Set([...Object.keys(social().chats), ...socialFriends.map(x => x.name)])); }
 function messagesView() { const s = social(), names = chatList(); if (!names.includes(chatWith))
-    chatWith = names[0]; const msgs = s.chats[chatWith] || [], friend = socialFriends.find(x => x.name === chatWith); return title(t('messages'), t('messagesSub')) + `<p class="communityNotice7">${t('socialDemo')}</p><div class="chatLayout8"><aside class="chatList8"><h2>${t('conversations')}</h2><label class="search">${icon('search')}<input id="chatSearch8" placeholder="${t('findClassmates')}" aria-label="${t('findClassmates')}"></label><div id="chatContacts8">${names.map(name => { const items = s.chats[name] || [], last = items[items.length - 1]; return btn('dm:' + encodeURIComponent(name), `${avatar(name)}<span><b>${esc(name)}</b><small>${esc(last?.body || t('startConversation'))}</small></span><small>${esc(last?.time || '')}</small>`, 'chatContact8 ' + (chatWith === name ? 'active8' : ''), `data-contact="${esc(name)}"`); }).join('')}</div></aside><section class="chatPanel8"><div class="chatHeader8">${avatar(chatWith)}<div><h2>${esc(chatWith)}</h2><small>${friend ? t(friend.status) + ' · ' + esc(friend.subject) : t('classmate')}</small></div><div class="chatHeadActions8">${btn('inviteStudy', icon('clock') + t('inviteStudy'), 'secondary')}${btn('contributor:' + encodeURIComponent(chatWith), t('profile'), 'secondary')}</div></div><div id="chatScroll8" class="chatScroll8"><div class="chatDate8">${t('demoConversation')}</div>${msgs.map(m => `<div class="bubbleRow8 ${m.mine ? 'mine8' : ''}">${m.mine ? '' : avatar(chatWith)}<div class="bubble8"><p>${esc(m.body)}</p><small>${esc(m.time)}${m.mine ? ' · ' + t('savedLocal8') : ''}</small></div></div>`).join('') || `<p class="empty">${t('startConversation')}</p>`}</div><div class="chatComposer8"><textarea id="chatText8" rows="2" placeholder="${t('writeMessage')}" aria-label="${t('writeMessage')}"></textarea>${btn('dmSend', t('sendMessage') + icon('arrow'), 'primary')}</div><small class="chatFoot8">${t('localMessage')}</small></section></div>`; }
+    chatWith = names[0]; const msgs = s.chats[chatWith] || [], friend = socialFriends.find(x => x.name === chatWith); return title(t('messages'), t('messagesSub')) + `<p class="communityNotice7">${t('socialDemo')}</p><div class="chatLayout8"><aside class="chatList8"><h2>${t('conversations')}</h2><label class="search">${icon('search')}<input id="chatSearch8" placeholder="${t('findClassmates')}" aria-label="${t('findClassmates')}"></label><div id="chatContacts8">${names.map(name => { const items = s.chats[name] || [], last = items[items.length - 1]; return btn('dm:' + encodeURIComponent(name), `${avatar(name)}<span><b>${esc(name)}</b><small>${esc(last?.body || last?.attachment?.name || t('startConversation'))}</small></span><small>${esc(last?.time || '')}</small>`, 'chatContact8 ' + (chatWith === name ? 'active8' : ''), `data-contact="${esc(name)}"`); }).join('')}</div></aside><section class="chatPanel8"><div class="chatHeader8">${avatar(chatWith)}<div><h2>${esc(chatWith)}</h2><small>${friend ? t(friend.status) + ' · ' + esc(friend.subject) : t('classmate')}</small></div><div class="chatHeadActions8">${btn('inviteStudy', icon('clock') + t('inviteStudy'), 'secondary')}${btn('contributor:' + encodeURIComponent(chatWith), t('profile'), 'secondary')}</div></div><div id="chatScroll8" class="chatScroll8"><div class="chatDate8">${t('demoConversation')}</div>${msgs.map(m => `<div class="bubbleRow8 ${m.mine ? 'mine8' : ''}">${m.mine ? '' : avatar(chatWith)}<div class="bubble8">${m.body ? `<p>${esc(m.body)}</p>` : ''}${m.attachment ? btn('dmOpenFile:' + m.attachment.id, icon('paperclip') + `<span><b>${esc(m.attachment.name)}</b><small>${size9(m.attachment.size)}</small></span>`, 'chatBubbleFile8', `aria-label="${esc(t('openAttachment8') + ' ' + m.attachment.name)}"`) : ''}<small>${esc(m.time)}${m.mine ? ' · ' + t('savedLocal8') : ''}</small></div></div>`).join('') || `<p class="empty">${t('startConversation')}</p>`}</div><div class="chatComposer8"><input id="chatFile8" class="chatHiddenFile8" type="file" aria-label="${t('attachFile8')}" tabindex="-1"><div class="chatComposerLine8">${btn('dmAttach', icon('paperclip'), 'chatAttach8', `aria-label="${t('attachFile8')}" title="${t('attachFile8')}"`)}<textarea id="chatText8" rows="2" placeholder="${t('writeMessage')}" aria-label="${t('writeMessage')}"></textarea>${btn('dmSend', t('sendMessage') + icon('arrow'), 'primary')}</div><div id="chatDraft8" class="chatDraft8" aria-live="polite">${draftChatFile8 && draftChatWith8 === chatWith ? chatDraftLabel8() : ''}</div></div><small class="chatFoot8">${t('localMessage')} ${t('attachmentDemo8')}</small></section></div>`; }
 function inviteStudy() { var _a; const s = social(); ((_a = s.chats)[chatWith] || (_a[chatWith] = [])).push({ mine: true, body: 'Արի մի հատ 25 րոպե միասին պարապենք Focus Room-ում։', time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) }); persist(); render(false); toast(t('inviteLocal')); }
 function focusCourseOpen(c) { const f = focusState(); if (!f.end && !f.elapsed)
     f.course = String(c); persist(); go('focus'); }
 function scrollChat() { const el = document.querySelector('#chatScroll8'); if (el)
     el.scrollTop = el.scrollHeight; }
-function sendDM() { var _a; const el = document.querySelector('#chatText8'); const body = el?.value.trim(); if (!body)
-    return; const s = social(); ((_a = s.chats)[chatWith] || (_a[chatWith] = [])).push({ mine: true, body, time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) }); persist(); render(false); document.querySelector('#chatText8')?.focus(); }
+function chatDraftLabel8() { return draftChatFile8 ? `<span>${icon('paperclip')} <b>${esc(draftChatFile8.name)}</b> · ${size9(draftChatFile8.size)} ${btn('dmRemoveFile', icon('close'), 'chatDraftRemove8', `aria-label="${t('removeAttachment8')}" title="${t('removeAttachment8')}"`)}</span>` : ''; }
+function selectChatFile8(file) {
+    if (!file)
+        return;
+    if (file.size > 10 * 1024 * 1024) {
+        toast(t('attachmentTooLarge8'));
+        return;
+    }
+    draftChatFile8 = file;
+    draftChatWith8 = chatWith;
+    const preview = document.querySelector('#chatDraft8');
+    if (preview)
+        preview.innerHTML = chatDraftLabel8();
+}
+function removeChatFile8() { draftChatFile8 = undefined; const input = document.querySelector('#chatFile8'); if (input)
+    input.value = ''; const draft = document.querySelector('#chatDraft8'); if (draft)
+    draft.innerHTML = ''; }
+async function saveChatFile8(file) {
+    const id = 'chat-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    const a = { id, name: file.name, mime: file.type, size: file.size, storage: 'session' };
+    try {
+        await fileDB9('readwrite', s => s.put(file, id));
+        a.storage = 'db';
+    }
+    catch {
+        if (file.size <= 256 * 1024 && canStore9()) {
+            try {
+                a.inline = await readData9(file);
+                a.storage = 'local';
+            }
+            catch { }
+        }
+        if (a.storage === 'session')
+            tempFiles9.set(id, file);
+    }
+    return a;
+}
+async function getChatBlob8(a) {
+    if (a.storage === 'session')
+        return tempFiles9.get(a.id);
+    if (a.storage === 'local' && a.inline) {
+        try {
+            return await (await fetch(a.inline)).blob();
+        }
+        catch {
+            return undefined;
+        }
+    }
+    try {
+        return await fileDB9('readonly', s => s.get(a.id));
+    }
+    catch {
+        return undefined;
+    }
+}
+function chatAttachment8(id) { for (const msgs of Object.values(social().chats)) {
+    for (const m of msgs) {
+        if (m.attachment?.id === id)
+            return m.attachment;
+    }
+} return undefined; }
+async function downloadChatFile8(id) { const a = chatAttachment8(id); if (!a)
+    return; const blob = await getChatBlob8(a); if (!blob) {
+    toast(t('attachmentUnavailable8'));
+    return;
+} const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = a.name; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+async function openChatFile8(id) {
+    const a = chatAttachment8(id);
+    if (!a)
+        return;
+    const blob = await getChatBlob8(a);
+    let preview = '';
+    if (blob) {
+        if (/^image\/(png|jpeg|gif|webp)$/.test(a.mime) && blob.size <= 5 * 1024 * 1024)
+            preview = `<img class="referenceImage4" src="${esc(await readData9(blob))}" alt="${esc(a.name)}">`;
+        else if (/^text\//.test(a.mime) || /\.(txt|csv|md)$/i.test(a.name))
+            preview = `<pre class="materialPreview7">${esc(await blob.slice(0, 12000).text())}</pre>`;
+    }
+    form('openAttachment8', `<h3>${esc(a.name)}</h3><p>${size9(a.size)} · ${t('attachmentDemo8')}</p>${preview || `<p>${t(blob ? 'downloadToOpen9' : 'attachmentUnavailable8')}</p>`}`, '', undefined, btn('dmDownloadFile:' + id, icon('download') + t('downloadFile'), 'primary', blob ? '' : 'disabled'));
+}
+let sendingChat8 = false;
+async function sendDM() {
+    var _a;
+    if (sendingChat8)
+        return;
+    const el = document.querySelector('#chatText8');
+    const body = el?.value.trim() || '';
+    const file = draftChatWith8 === chatWith ? draftChatFile8 : undefined;
+    if (!body && !file)
+        return;
+    const peer = chatWith, sendBtn = document.querySelector('[data-act="dmSend"]');
+    sendingChat8 = true;
+    if (sendBtn)
+        sendBtn.disabled = true;
+    try {
+        const attachment = file ? await saveChatFile8(file) : undefined;
+        const s = social();
+        ((_a = s.chats)[peer] || (_a[peer] = [])).push({ mine: true, body, attachment, time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) });
+        removeChatFile8();
+        persist();
+        if (chatWith === peer) {
+            render(false);
+            document.querySelector('#chatText8')?.focus();
+        }
+        if (attachment?.storage === 'session')
+            toast(t('sessionWarning9'));
+    }
+    catch (e) {
+        console.error(e);
+        toast(t('actionFailed'));
+    }
+    finally {
+        sendingChat8 = false;
+        if (sendBtn)
+            sendBtn.disabled = false;
+    }
+}
+document.addEventListener('change', e => { const el = e.target; if (el.id === 'chatFile8') {
+    selectChatFile8(el.files?.[0]);
+} });
 document.addEventListener('input', e => { const el = e.target; if (el.id === 'chatSearch8') {
     document.querySelectorAll('[data-contact]').forEach(x => x.hidden = !x.dataset.contact.toLowerCase().includes(el.value.toLowerCase()));
 } });
@@ -4611,7 +4822,7 @@ function ownFileRow9(a) { return `<div class="courseFileRow9"><span class="fileG
 function sharedCourseRow9(a) { return `<div class="courseFileRow9"><span class="fileGlyph9">${icon('file')}</span><div class="fileInfo9">${btn('localResource:' + a.id, `<strong>${esc(a.title)}</strong>`, 'fileTitle9')}<small>${esc(a.author)} · ${esc(a.kind)}${a.source === 'official' && a.origin ? ' · ' + esc(a.origin) : ''}</small><div class="fileTags9">${a.source === 'official' ? chip(t('sourceUnverified')) : rankBadge(a.author) + ' ' + chip(t('help') + ' ' + voteCount(a.id))}${a.demo ? ' ' + chip(t('demoMaterial')) : ''}</div></div><div class="fileActions9">${bookmark(a.id)}${ib('downloadResource:' + a.id, 'download', t('downloadFile'))}</div></div>`; }
 function catalogCourseRow9(i) { const a = catalog[i]; return `<div class="courseFileRow9"><span class="fileGlyph9">${icon('file')}</span><div class="fileInfo9">${btn('read:' + i, `<strong>${t(a.title)}</strong>`, 'fileTitle9')}<small>${esc(a.author)} · ${t(a.kind)}</small><div class="fileTags9">${a.peer ? rankBadge(a.author) + ' ' : ''}${chip(t('demoMaterial'))}</div></div>${bookmark('r' + i)}</div>`; }
 function courseSection9(c, kind) { const own = (data.courseFiles || []).filter(a => a.c === c && a.kind === kind).slice().reverse(); const official = kind === 'official'; const shared = kind === 'personal' ? [] : (data.sharedFiles || []).filter(a => a.c === c && !a.archivedDemo && (a.source === 'official') === official).sort((a, b) => Number(data.saved.includes(b.id)) - Number(data.saved.includes(a.id)) || voteCount(b.id) - voteCount(a.id)); const docs = kind === 'personal' ? [] : catalog.map((a, i) => ({ a, i })).filter(({ a }) => a.c === c && !!a.peer !== official); const rows = [...own.map(ownFileRow9), ...shared.map(sharedCourseRow9), ...docs.map(({ i }) => catalogCourseRow9(i))]; return `<section class="courseFolder9 ${kind}9" id="folder-${kind}"><div class="folderHead9"><span class="folderIcon9">${icon(kind === 'personal' ? 'lock' : kind === 'official' ? 'My Courses' : 'Community')}</span><div><h2>${t(sectionKey9[kind])} <span class="sectionCount7">${rows.length}</span></h2><small>${t(hintKey9[kind])}</small></div>${btn('courseUpload9:' + c + ':' + kind, icon('plus') + t('uploadFiles9'), 'secondary')}</div><div class="folderRows9">${rows.slice(0, 4).join('') || `<p class="folderEmpty9">${t('noCourseFiles9')}</p>`}${rows.length > 4 ? `<details><summary>${t('showMore9')} (${rows.length - 4})</summary>${rows.slice(4).join('')}</details>` : ''}</div>${kind !== 'personal' ? `<div class="folderFoot9">${btn('courseMaterials9:' + c, t('browseCommunity9') + icon('arrow'))}</div>` : ''}</section>`; }
-function courseWorkspace9(c) { const tasks = data.plan.tasks.filter(a => a.c === c); const meetings = (data.plan.timetable || []).filter(m => m.c === c); return `<div class="courseWorkspace9">${btn('go:courses', icon('back') + t('allMyCourses9'))}<div class="courseHero9"><div><span class="eyebrow">${courseCode(c)} · ${degree()}</span><h1>${subject(c)}</h1>${demoCategory(subject(c)) === 'algo' ? '<small>Machine Learning</small>' : ''}<p>${t('courseWorkspaceHint9')}</p></div><div class="actions">${btn('space:c' + c, icon('Community') + t('openCommunity'), 'secondary')}${btn('focusCourse:' + c, icon('clock') + t('studyNow'), 'primary')}</div></div><div class="workspaceGrid9"><div class="workspaceMain9"><div class="spread workspaceHeading9"><h2>${t('courseLibrary9')}</h2>${chip(icon('lock') + ' ' + t('privateUploads9'))}</div>${['personal', 'official', 'additional'].map(k => courseSection9(c, k)).join('')}</div><aside class="workspaceAside9"><section class="panel4"><div class="spread"><h2>${t('tasks')} <span class="sectionCount7">${tasks.length}</span></h2></div>${tasks.map(taskRow).join('') || empty()}${btn('newCourse:' + c, icon('plus') + t('new'), 'secondary')}</section><section class="panel4"><h2>${t('courseSchedule9')}</h2>${meetings.length ? meetings.slice(0, 6).map(m => `<div class="courseMeeting9"><b>${dateLabel(m.weekday, { weekday: 'long' })} · ${esc(m.start)}–${esc(m.end)}</b><small>${esc(m.room || t('noRoom'))}${m.lecturer ? ' · ' + esc(m.lecturer) : ''}</small></div>`).join('') : empty()}${btn('go:planner', t('planner') + icon('arrow'))}</section></aside></div></div>`; }
+function courseWorkspace9(c) { const tasks = data.plan.tasks.filter(a => a.c === c); const meetings = (data.plan.timetable || []).filter(m => m.c === c), addedSessions = (data.plan.sessions || []).filter(s => s.c === c); return `<div class="courseWorkspace9">${btn('go:courses', icon('back') + t('allMyCourses9'))}<div class="courseHero9"><div><span class="eyebrow">${courseCode(c)} · ${degree()}</span><h1>${subject(c)}</h1>${demoCategory(subject(c)) === 'algo' ? '<small>Machine Learning</small>' : ''}<p>${t('courseWorkspaceHint9')}</p></div><div class="actions">${btn('space:c' + c, icon('Community') + t('openCommunity'), 'secondary')}${btn('focusCourse:' + c, icon('clock') + t('studyNow'), 'primary')}</div></div><div class="workspaceGrid9"><div class="workspaceMain9"><div class="spread workspaceHeading9"><h2>${t('courseLibrary9')}</h2>${chip(icon('lock') + ' ' + t('privateUploads9'))}</div>${['personal', 'official', 'additional'].map(k => courseSection9(c, k)).join('')}</div><aside class="workspaceAside9"><section class="panel4"><div class="spread"><h2>${t('tasks')} <span class="sectionCount7">${tasks.length}</span></h2></div>${tasks.map(taskRow).join('') || empty()}${btn('newCourse:' + c, icon('plus') + t('new'), 'secondary')}</section><section class="panel4"><h2>${t('courseSchedule9')}</h2>${meetings.length || addedSessions.length ? meetings.slice(0, 6).map(m => `<div class="courseMeeting9"><b>${dateLabel(m.weekday, { weekday: 'long' })} · ${esc(m.start)}–${esc(m.end)}</b><small>${esc(m.room || t('noRoom'))}${m.lecturer ? ' · ' + esc(m.lecturer) : ''}</small></div>`).join('') + addedSessions.slice(-4).map(s => `<div class="courseMeeting9">${btn('manualSession:' + s.id, `<b>${period(s)} · ${esc(s.title)}</b>`, 'fileTitle9')}<small>${esc(s.room || '')}${s.lecturer ? ' · ' + esc(s.lecturer) : ''}</small></div>`).join('') : empty()}${btn('go:planner', t('planner') + icon('arrow'))}</section></aside></div></div>`; }
 function uploadCourseFiles9(c, kind) { if (!who.enrolled.includes(c) || !sectionKey9[kind])
     return; const owner = data; form('uploadFiles9', `<p><b>${subject(c)}</b> · ${t(sectionKey9[kind])}</p><label class="uploadZone4"><span class="courseGlyph">${icon('file')}</span><b>${t('chooseFiles9')}</b><input name="courseFiles9" type="file" multiple required><small>${t('courseFileLimit9')}</small></label>${kind === 'personal' ? '' : field('fileOrigin9', input('origin', '', 'text', 'maxlength="180"'))}<p>${t('privateUploadsHint9')}</p>`, 'save', f => { const files = f.getAll('courseFiles9').filter(x => x instanceof File && x.size > 0); if (!files.length)
     return 'required'; if (files.some(x => x.size > 25 * 1024 * 1024) || files.length > 10)
@@ -4829,6 +5040,18 @@ document.addEventListener("click", (e) => {
         case "classDetail":
             classDetail(n);
             break;
+        case "addManualSession":
+            manualSessionForm();
+            break;
+        case "manualSession":
+            manualSessionDetail(n);
+            break;
+        case "editManualSession":
+            manualSessionForm(data.plan.sessions?.find(s => s.id === n));
+            break;
+        case "deleteManualSession":
+            deleteManualSession(n);
+            break;
         case "uploadResource":
             uploadResource();
             break;
@@ -4849,7 +5072,19 @@ document.addEventListener("click", (e) => {
             openDM(decodeURIComponent(arg));
             break;
         case "dmSend":
-            sendDM();
+            void sendDM();
+            break;
+        case "dmAttach":
+            document.querySelector('#chatFile8')?.click();
+            break;
+        case "dmRemoveFile":
+            removeChatFile8();
+            break;
+        case "dmOpenFile":
+            void openChatFile8(arg);
+            break;
+        case "dmDownloadFile":
+            void downloadChatFile8(arg);
             break;
         case "inviteStudy":
             inviteStudy();

@@ -14,6 +14,7 @@ type Entry = Slot & {
 function events(): Entry[] {
   return [
     ...classSlots(data.plan,who).map((w)=>({...w,label:subject(w.meeting.c),act:"classDetail:"+(data.plan.timetable||[]).indexOf(w.meeting),c:w.meeting.c,kind:"classEvent",room:w.meeting.room})),
+    ...(data.plan.sessions || []).filter(s=>visible(s.c,who)).map(s=>({...s,label:s.title,act:"manualSession:"+s.id,kind:"manualClass",room:s.room})),
     ...who.enrolled.filter(hasDeadline).map((c) => ({
       s: deadlines[c],
       e: deadlines[c] + (exams[c] === "exam" ? 8 : 3),
@@ -152,17 +153,17 @@ function hourGrid(s: Stats) {
        " · " +
        e.label +
        " · " +
-       (e.task || e.kind === "exam" || e.kind === "classEvent" ? period(e) : when(e.s)) +
+       (e.task || e.kind === "exam" || (e.kind === "classEvent" || e.kind === "manualClass") ? period(e) : when(e.s)) +
        (conflict ? " · " + t("conflict") : "");
      const compact =
        (count > 1 && view === "week") ||
        e.kind === "assignment" ||
        e.kind === "project" ||
        e.e - e.s < 4;
-     const code = e.kind === "classEvent" ? e.label : e.c >= 0 ? courseCode(e.c) : t(e.kind);
+     const code = (e.kind === "classEvent" || e.kind === "manualClass") ? e.label : e.c >= 0 ? courseCode(e.c) : t(e.kind);
      return btn(
        e.act,
-       `<b>${conflict ? icon("warn") : icon(e.kind === "study" ? "My Courses" : e.kind === "fixed" ? "lock" : "flag")} ${compact ? code : view === "day" && e.c >= 0 ? t(e.kind) + " · " + code : t(e.kind)}</b>${compact ? (e.room ? "<span>"+esc(e.room)+"</span>" : "") : "<span>" + e.label + (e.room?" · "+esc(e.room):"") + "</span>"}${e.e - e.s >= 3 ? "<small>" + clock(e.s) + (e.task || e.kind === "exam" || e.kind === "classEvent" ? (count > 1 && view === "week" ? "<br>" : "–") + clock(e.e) : "") + "</small>" : ""}${canMove && e.e - e.s > 1 ? '<i class="resize"></i>' : ""}`,
+       `<b>${conflict ? icon("warn") : icon(e.kind === "study" ? "My Courses" : e.kind === "fixed" ? "lock" : "flag")} ${compact ? code : view === "day" && e.c >= 0 ? t(e.kind) + " · " + code : t(e.kind)}</b>${compact ? (e.room ? "<span>"+esc(e.room)+"</span>" : "") : "<span>" + e.label + (e.room?" · "+esc(e.room):"") + "</span>"}${e.e - e.s >= 3 ? "<small>" + clock(e.s) + (e.task || e.kind === "exam" || (e.kind === "classEvent" || e.kind === "manualClass") ? (count > 1 && view === "week" ? "<br>" : "–") + clock(e.e) : "") + "</small>" : ""}${canMove && e.e - e.s > 1 ? '<i class="resize"></i>' : ""}`,
        "event " +
          e.kind +
          (conflict ? " collision" : "") +
@@ -198,7 +199,7 @@ function planner() {
       t("private") +
         " · " +
         dateLabel(todayIndex(), { year: "numeric", month: "long", day: "numeric" }),
-      `<div class="actions">${data.undo ? btn("undo", icon("reset") + t("undo")) : ""}${btn("importTimetable",icon("Planner")+t("importTimetable"),"primary")}${btn("jump", icon("My Courses") + t("tasks"))}${btn("availability", icon("clock") + t("available"), "secondary")}${btn("new", icon("plus") + t("new"), "secondary")}</div>`,
+      `<div class="actions">${data.undo ? btn("undo", icon("reset") + t("undo")) : ""}${btn("importTimetable",icon("Planner")+t("importTimetable"),"primary")}${btn("addManualSession", icon("plus")+t("addManualSession"),"secondary")}${btn("jump", icon("My Courses") + t("tasks"))}${btn("availability", icon("clock") + t("available"), "secondary")}${btn("new", icon("plus") + t("new"), "secondary")}</div>`,
     ) +
     (a && !a.done && a.need > total(a.slots)
       ? `<div class="pending">${icon("file")}<b>${taskTitle(a)}</b> · ${mins(a.need - total(a.slots))} · ${t("chooseHour")} ${ib("dismiss", "close", t("close"))}</div>`
@@ -208,7 +209,7 @@ function planner() {
       : `<div class="spread">${chip(t("fits"), "green")}${btn("review", t("review"))}</div>`) +
     calNav() +
     (view === "month" ? monthGrid() : hourGrid(s)) +
-    `<div class="legend">${["classEvent", "study", "fixed", "exam", "due", "conflict"].map((k) => `<span class="${k}">${t(k)}</span>`).join("")}</div>
+    `<div class="legend">${["classEvent", "manualClass", "study", "fixed", "exam", "due", "conflict"].map((k) => `<span class="${k}">${t(k)}</span>`).join("")}</div>
  <small>${t("pick")} ${t("buffer")}</small>
  <div class="columns below"><section><h2 id="taskList" tabindex="-1">${t("tasks")}</h2>${data.plan.tasks
    .filter((a) => visible(a.c, who))
@@ -217,6 +218,43 @@ function planner() {
    .join("")}</section>
  <div class="side"><h2>${t("summary")}</h2>${statsView(s)}<p><small>${t("totals")}</small></p></div></div>`
   );
+}
+// One-off sessions are part of the calendar plan, not the imported weekly schedule.
+// They remain editable after further timetable imports and reserve time in workload planning.
+function manualSessionForm(session?:CalendarSession){
+  const d = session ? dayOf(session.s) : Math.max(0, Math.min(horizon,day));
+  const start = session ? clock(session.s) : '10:00';
+  const end = session ? clock(session.e) : '11:30';
+  form(session?'editManualSession':'addManualSession',
+    `${field('sessionTitle',input('sessionTitle',session?.title || '', 'text','required maxlength="100"'))}
+     ${field('subject',select('subject','subject',subjectOptions(),session?.c ?? -1))}
+     ${field('date',input('date',iso(d),'date','required'))}
+     <div class="pair">${field('start',input('start',start,'time','required step="900"'))}${field('end',input('end',end,'time','required step="900"'))}</div>
+     ${field('classType',select('sessionType','classType',[["lecture",t('lectureType')],["seminar",t('seminarType')],["lab",t('labType')],["other",t('otherType')]],session?.sessionType||'lecture'))}
+     ${field('room',input('room',session?.room||'','text','maxlength="80"'))}
+     ${field('lecturer',input('lecturer',session?.lecturer||'','text','maxlength="100"'))}
+     <small>${t('manualSessionHint')}</small>`, 'save', f=>{
+       const date=parseDay(str(f,'date')),begin=parseClock(str(f,'start')),finish=parseClock(str(f,'end'));
+       if(!Number.isInteger(date)||date<0||date>horizon) return 'future';
+       if(!Number.isInteger(begin)||!Number.isInteger(finish)||begin<0||finish>96||finish<=begin||finish-begin>48) return 'interval';
+       const title=str(f,'sessionTitle'),c=Number(f.get('subject'));
+       if(!title||!Number.isInteger(c)||!visible(c,who))return 'required';
+       const p=structuredClone(data.plan);p.sessions ||= [];
+       const id=session?.id ?? 1+Math.max(0,...p.sessions.map(s=>s.id));
+       const next:CalendarSession={id,c,title,room:str(f,'room'),lecturer:str(f,'lecturer'),sessionType:str(f,'sessionType'),s:date*96+begin,e:date*96+finish};
+       const at=p.sessions.findIndex(s=>s.id===id);
+       if(at>=0)p.sessions[at]=next;else p.sessions.push(next);
+       showPlan(p,date);
+     }, session ? btn('deleteManualSession:'+session.id,t('delete'),'danger') : '');
+}
+function manualSessionDetail(id:number){const s=data.plan.sessions?.find(x=>x.id===id);if(!s)return;
+  form('manualSession',`<h3>${esc(s.title)}</h3><p>${subject(s.c)} · ${period(s)}</p><p>${t('classType')}: ${t(s.sessionType+'Type')}<br>${t('room')}: ${esc(s.room||'—')}<br>${t('lecturer')}: ${esc(s.lecturer||'—')}</p><small>${t('manualSessionHint')}</small>`, '',undefined,
+  btn('editManualSession:'+s.id,t('edit'),'secondary')+btn('deleteManualSession:'+s.id,t('delete'),'danger'));
+}
+function deleteManualSession(id:number){const s=data.plan.sessions?.find(x=>x.id===id);if(!s)return;
+  form('deleteManualSession',`<p>${esc(s.title)} · ${period(s)}</p><small>${t('deleteManualHint')}</small>`,'delete',()=>{
+    const p=structuredClone(data.plan);p.sessions=p.sessions?.filter(x=>x.id!==id);showPlan(p,day,'deleted');
+  });
 }
 function showPlan(p: Plan, focusDay = day, msg = "updated") {
   commit(data, p);
@@ -479,7 +517,7 @@ function eventForm(
                 parseClock(str(f, "dueTime"))))) ||
       events().some(
         (a) =>
-          (a.kind === "exam" || a.kind === "classEvent" || a.task) &&
+          (a.kind === "exam" || a.kind === "classEvent" || a.kind === "manualClass" || a.task) &&
           a.s < y &&
           a.e > x &&
           !(task && a.task === task && a.index === index),
