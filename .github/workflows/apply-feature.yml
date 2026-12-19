@@ -25,11 +25,12 @@ jobs:
       - name: Build and test
         run: |
           npm install --no-audit --no-fund
+          sed -i "s/--strict --target/--ignoreDeprecations 6.0 --strict --target/" build.cjs
           npm test
       - name: Commit updated source and website
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md src tests dist
+          git add README.md src tests dist build.cjs
           git commit -m "Add editable calendar sessions and message file attachments"
           git push
