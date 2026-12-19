@@ -25,7 +25,7 @@ jobs:
       - name: Build and test
         run: |
           npm install --no-audit --no-fund
-          sed -i "s/--strict --target/--ignoreDeprecations 6.0 --strict --target/" build.cjs
+          sed -i "s/\x27--strict\x27/\x27--ignoreDeprecations\x27,\x276.0\x27,\x27--strict\x27/" build.cjs
           npm test
       - name: Commit updated source and website
         run: |
