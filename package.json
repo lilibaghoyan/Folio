@@ -1,0 +1,14 @@
+{
+  "name": "folio-study",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "npm run build && node tests/unit.cjs && node tests/v4.cjs",
+    "lint": "eslint --no-eslintrc --env browser,es6 --parser-options '{\"ecmaVersion\":2020}' --rule 'no-undef:error' --rule 'no-unreachable:error' --rule 'no-dupe-keys:error' --rule 'no-constant-condition:error' dist/app.js"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "eslint": "6.4.0"
+  },
+  "version": "8.1.0"
+}
