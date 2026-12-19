@@ -1618,3 +1618,6 @@ html,body{background:var(--canvas);color:var(--ink)}
 .chatBubbleFile8{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-width:0;padding:9px 12px;margin-top:5px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:var(--surface);text-align:left;cursor:pointer}
 .chatBubbleFile8 span{min-width:0;overflow-wrap:anywhere}.chatBubbleFile8 small{display:block;font-size:11px}.chatBubbleFile8 b{font-size:13px}
 @media(max-width:650px){.chatComposerLine8{gap:5px}.chatAttach8{min-width:36px;height:38px;padding:6px}.chatBubbleFile8{max-width:100%}.chatDraft8 span{font-size:12px}}
+
+/* Keep the attachment control adjacent to Send at every viewport. */
+.chatComposerLine8{align-items:center}.chatComposerLine8 .chatAttach8{flex:0 0 auto;order:1}.chatComposerLine8 textarea{order:0}.chatComposerLine8 .primary{order:2}
