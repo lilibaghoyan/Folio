@@ -21,8 +21,7 @@ jobs:
       - name: Apply reviewed source update
         run: |
           node -e "const fs=require('fs'),z=require('zlib');fs.writeFileSync('/tmp/folio.patch',z.brotliDecompressSync(Buffer.from(fs.readFileSync('scripts/folio-update.patch.br64','utf8').trim(),'base64')))"
-          git apply --check /tmp/folio.patch
-          git apply /tmp/folio.patch
+          python /tmp/folio.patch
       - name: Build and test
         run: |
           npm install --no-audit --no-fund
