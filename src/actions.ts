@@ -297,7 +297,8 @@ document.addEventListener("click", (e) => {
       eventForm(defaultStart(todayIndex()), undefined, -1, n);
       break;
     case "slot":
-      startSlot(n);
+      if (byId(pending) && n >= now) startSlot(n);
+      else manualSessionForm(undefined,n);
       break;
     case "event":
       eventForm(0, byId(n), i);
