@@ -1751,7 +1751,7 @@ function hourGrid(s) {
         const w = windowFor(data.plan, d);
         return `<div class="dayCol" data-day="${d}">
  ${range(24)
-            .map((h) => btn("slot:" + (d * DAY + h * 4), "", "slot", `tabindex="${h === Math.max(d === 0 ? 8 : 0, Math.floor(w.s / 4)) ? 0 : -1}" aria-label="${t("new")} · ${dateLabel(d)} · ${clock(h * 4)} · ${available(data.plan, d * 96 + h * 4) ? t("available") : t("outside")}" ${d * DAY + h * 4 < now || d > horizon ? "disabled" : ""}`))
+            .map((h) => btn("slot:" + (d * DAY + h * 4), "", "slot", `tabindex="${h === Math.max(d === 0 ? 8 : 0, Math.floor(w.s / 4)) ? 0 : -1}" aria-label="${t("new")} · ${dateLabel(d)} · ${clock(h * 4)} · ${available(data.plan, d * 96 + h * 4) ? t("available") : t("outside")}" ${d > horizon ? "disabled" : ""}`))
             .join("")}
  ${w.e > w.s ? `<div class="window" style="top:${w.s * unit}px;height:${(w.e - w.s - 1) * unit}px"></div>` : ""}
  ${lanes(all.filter((e) => dayOf(e.s) === d))
@@ -1813,10 +1813,10 @@ function planner() {
 }
 // One-off sessions are part of the calendar plan, not the imported weekly schedule.
 // They remain editable after further timetable imports and reserve time in workload planning.
-function manualSessionForm(session) {
-    const d = session ? dayOf(session.s) : Math.max(0, Math.min(horizon, day));
-    const start = session ? clock(session.s) : '10:00';
-    const end = session ? clock(session.e) : '11:30';
+function manualSessionForm(session, q) {
+    const d = session ? dayOf(session.s) : (q === undefined ? Math.min(horizon, day) : dayOf(q));
+    const start = session ? clock(session.s) : q === undefined ? '10:00' : clock(q);
+    const end = session ? clock(session.e) : q === undefined ? '11:30' : clock(Math.min(q + 4, dayOf(q) * 96 + 95));
     form(session ? 'editManualSession' : 'addManualSession', `${field('sessionTitle', input('sessionTitle', session?.title || '', 'text', 'required maxlength="100"'))}
      ${field('subject', select('subject', 'subject', subjectOptions(), session?.c ?? -1))}
      ${field('date', input('date', iso(d), 'date', 'required'))}
@@ -1826,7 +1826,7 @@ function manualSessionForm(session) {
      ${field('lecturer', input('lecturer', session?.lecturer || '', 'text', 'maxlength="100"'))}
      <small>${t('manualSessionHint')}</small>`, 'save', f => {
         const date = parseDay(str(f, 'date')), begin = parseClock(str(f, 'start')), finish = parseClock(str(f, 'end'));
-        if (!Number.isInteger(date) || date < 0 || date > horizon)
+        if (!Number.isInteger(date) || date > horizon)
             return 'future';
         if (!Number.isInteger(begin) || !Number.isInteger(finish) || begin < 0 || finish > 96 || finish <= begin || finish - begin > 48)
             return 'interval';
@@ -3001,7 +3001,7 @@ function openDM(name) { var _a; draftChatFile8 = undefined; draftChatWith8 = nam
     s.read.push(name); persist(); go('messages'); }
 function chatList() { return Array.from(new Set([...Object.keys(social().chats), ...socialFriends.map(x => x.name)])); }
 function messagesView() { const s = social(), names = chatList(); if (!names.includes(chatWith))
-    chatWith = names[0]; const msgs = s.chats[chatWith] || [], friend = socialFriends.find(x => x.name === chatWith); return title(t('messages'), t('messagesSub')) + `<p class="communityNotice7">${t('socialDemo')}</p><div class="chatLayout8"><aside class="chatList8"><h2>${t('conversations')}</h2><label class="search">${icon('search')}<input id="chatSearch8" placeholder="${t('findClassmates')}" aria-label="${t('findClassmates')}"></label><div id="chatContacts8">${names.map(name => { const items = s.chats[name] || [], last = items[items.length - 1]; return btn('dm:' + encodeURIComponent(name), `${avatar(name)}<span><b>${esc(name)}</b><small>${esc(last?.body || last?.attachment?.name || t('startConversation'))}</small></span><small>${esc(last?.time || '')}</small>`, 'chatContact8 ' + (chatWith === name ? 'active8' : ''), `data-contact="${esc(name)}"`); }).join('')}</div></aside><section class="chatPanel8"><div class="chatHeader8">${avatar(chatWith)}<div><h2>${esc(chatWith)}</h2><small>${friend ? t(friend.status) + ' · ' + esc(friend.subject) : t('classmate')}</small></div><div class="chatHeadActions8">${btn('inviteStudy', icon('clock') + t('inviteStudy'), 'secondary')}${btn('contributor:' + encodeURIComponent(chatWith), t('profile'), 'secondary')}</div></div><div id="chatScroll8" class="chatScroll8"><div class="chatDate8">${t('demoConversation')}</div>${msgs.map(m => `<div class="bubbleRow8 ${m.mine ? 'mine8' : ''}">${m.mine ? '' : avatar(chatWith)}<div class="bubble8">${m.body ? `<p>${esc(m.body)}</p>` : ''}${m.attachment ? btn('dmOpenFile:' + m.attachment.id, icon('paperclip') + `<span><b>${esc(m.attachment.name)}</b><small>${size9(m.attachment.size)}</small></span>`, 'chatBubbleFile8', `aria-label="${esc(t('openAttachment8') + ' ' + m.attachment.name)}"`) : ''}<small>${esc(m.time)}${m.mine ? ' · ' + t('savedLocal8') : ''}</small></div></div>`).join('') || `<p class="empty">${t('startConversation')}</p>`}</div><div class="chatComposer8"><input id="chatFile8" class="chatHiddenFile8" type="file" aria-label="${t('attachFile8')}" tabindex="-1"><div class="chatComposerLine8">${btn('dmAttach', icon('paperclip'), 'chatAttach8', `aria-label="${t('attachFile8')}" title="${t('attachFile8')}"`)}<textarea id="chatText8" rows="2" placeholder="${t('writeMessage')}" aria-label="${t('writeMessage')}"></textarea>${btn('dmSend', t('sendMessage') + icon('arrow'), 'primary')}</div><div id="chatDraft8" class="chatDraft8" aria-live="polite">${draftChatFile8 && draftChatWith8 === chatWith ? chatDraftLabel8() : ''}</div></div><small class="chatFoot8">${t('localMessage')} ${t('attachmentDemo8')}</small></section></div>`; }
+    chatWith = names[0]; const msgs = s.chats[chatWith] || [], friend = socialFriends.find(x => x.name === chatWith); return title(t('messages'), t('messagesSub')) + `<p class="communityNotice7">${t('socialDemo')}</p><div class="chatLayout8"><aside class="chatList8"><h2>${t('conversations')}</h2><label class="search">${icon('search')}<input id="chatSearch8" placeholder="${t('findClassmates')}" aria-label="${t('findClassmates')}"></label><div id="chatContacts8">${names.map(name => { const items = s.chats[name] || [], last = items[items.length - 1]; return btn('dm:' + encodeURIComponent(name), `${avatar(name)}<span><b>${esc(name)}</b><small>${esc(last?.body || last?.attachment?.name || t('startConversation'))}</small></span><small>${esc(last?.time || '')}</small>`, 'chatContact8 ' + (chatWith === name ? 'active8' : ''), `data-contact="${esc(name)}"`); }).join('')}</div></aside><section class="chatPanel8"><div class="chatHeader8">${avatar(chatWith)}<div><h2>${esc(chatWith)}</h2><small>${friend ? t(friend.status) + ' · ' + esc(friend.subject) : t('classmate')}</small></div><div class="chatHeadActions8">${btn('inviteStudy', icon('clock') + t('inviteStudy'), 'secondary')}${btn('contributor:' + encodeURIComponent(chatWith), t('profile'), 'secondary')}</div></div><div id="chatScroll8" class="chatScroll8"><div class="chatDate8">${t('demoConversation')}</div>${msgs.map(m => `<div class="bubbleRow8 ${m.mine ? 'mine8' : ''}">${m.mine ? '' : avatar(chatWith)}<div class="bubble8">${m.body ? `<p>${esc(m.body)}</p>` : ''}${m.attachment ? btn('dmOpenFile:' + m.attachment.id, icon('paperclip') + `<span><b>${esc(m.attachment.name)}</b><small>${size9(m.attachment.size)}</small></span>`, 'chatBubbleFile8', `aria-label="${esc(t('openAttachment8') + ' ' + m.attachment.name)}"`) : ''}<small>${esc(m.time)}${m.mine ? ' · ' + t('savedLocal8') : ''}</small></div></div>`).join('') || `<p class="empty">${t('startConversation')}</p>`}</div><div class="chatComposer8"><input id="chatFile8" class="chatHiddenFile8" type="file" aria-label="${t('attachFile8')}" tabindex="-1"><div class="chatComposerLine8"><textarea id="chatText8" rows="2" placeholder="${t('writeMessage')}" aria-label="${t('writeMessage')}"></textarea>${btn('dmAttach', icon('paperclip'), 'chatAttach8', `aria-label="${t('attachFile8')}" title="${t('attachFile8')}"`)}${btn('dmSend', t('sendMessage') + icon('arrow'), 'primary')}</div><div id="chatDraft8" class="chatDraft8" aria-live="polite">${draftChatFile8 && draftChatWith8 === chatWith ? chatDraftLabel8() : ''}</div></div><small class="chatFoot8">${t('localMessage')} ${t('attachmentDemo8')}</small></section></div>`; }
 function inviteStudy() { var _a; const s = social(); ((_a = s.chats)[chatWith] || (_a[chatWith] = [])).push({ mine: true, body: 'Արի մի հատ 25 րոպե միասին պարապենք Focus Room-ում։', time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) }); persist(); render(false); toast(t('inviteLocal')); }
 function focusCourseOpen(c) { const f = focusState(); if (!f.end && !f.elapsed)
     f.course = String(c); persist(); go('focus'); }
@@ -3625,7 +3625,10 @@ document.addEventListener("click", (e) => {
             eventForm(defaultStart(todayIndex()), undefined, -1, n);
             break;
         case "slot":
-            startSlot(n);
+            if (byId(pending) && n >= now)
+                startSlot(n);
+            else
+                manualSessionForm(undefined, n);
             break;
         case "event":
             eventForm(0, byId(n), i);
