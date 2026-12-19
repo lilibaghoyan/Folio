@@ -93,3 +93,9 @@ My Courses opens a dedicated workspace with personal documents, professor/offici
 
 ## QA 12
 Shared theme tokens, calendar and navigation surfaces, form contrast, responsive task and chat layouts, reduced motion and focus states. Automated Chromium checks cover ten destinations at five widths in both themes; no page-level horizontal overflow or JavaScript errors in those checks. Existing unit and theme regression tests pass. This is not exhaustive visual or multi-user testing.
+
+## Update 8.2 — Calendar sessions and message attachments
+- **Calendar → Add calendar session** creates a dated, one-off session with subject, title, type, location, lecturer and start/end times. The session appears in day/week/month views, can be edited or deleted, and reserves time for the workload conflict planner. Imported weekly lessons remain unchanged.
+- **Messages → paperclip** attaches one local file (up to 10 MB) with optional message text. The chat shows a clickable file card; supported images and text files offer an inline preview, and all files can be downloaded. Attachments are stored in browser IndexedDB when permitted, with small-file local storage or session-only fallback.
+- **Privacy:** Chat files are not uploaded to a server and cannot be received by another student; conversations remain local simulations. Browser storage may be unavailable in restricted previews.
+- `tests/features_browser.py` checks manual session create/edit/delete, imported timetable separation, workload integration and file selection/preview/download in light and dark modes (requires Playwright and Chromium).

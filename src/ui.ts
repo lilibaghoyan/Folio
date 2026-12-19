@@ -18,6 +18,7 @@ const icons: Record<string, string> = {
   plus: "M5 12h14M12 5v14",
   back: "M20 12H4m6-6-6 6 6 6",
   file: "M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6m-6 4h4",
+  paperclip: "M20 12.5l-8.5 8.5a6 6 0 0 1-8.5-8.5l9.5-9.5a4 4 0 0 1 5.7 5.7l-9.6 9.6a2 2 0 0 1-2.8-2.8l9-9",
   download: "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
   Community:
     "M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 3a4 4 0 0 1 0 8m2 4q4 1 4 6",

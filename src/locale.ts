@@ -1,4 +1,23 @@
-const translations = `
+const translations = `addManualSession|Add calendar session|Ավելացնել դասացուցակային հանդիպում|Добавить занятие в календарь
+editManualSession|Edit calendar session|Խմբագրել հանդիպումը|Изменить занятие
+manualSession|Calendar session|Օրացույցի հանդիպում|Занятие в календаре
+deleteManualSession|Delete session?|Ջնջե՞լ հանդիպումը|Удалить занятие?
+sessionTitle|Session title|Հանդիպման անվանում|Название занятия
+manualClass|Added session|Ավելացված հանդիպում|Добавленное занятие
+manualSessionHint|One-time session. Kept separately from imported classes; included in workload planning.|Մեկանգամյա հանդիպում․ ներմուծված դասերից առանձին է և հաշվի է առնվում պլանավորման ժամանակ։|Разовое занятие. Не меняет импортированное расписание и учитывается при планировании.
+deleteManualHint|Only this manually added session will be deleted. Imported lessons stay unchanged.|Կջնջվի միայն ձեռքով ավելացված հանդիպումը։ Ներմուծված դասերը չեն փոխվի։|Удалится только это занятие. Импортированные пары останутся без изменений.
+lectureType|Lecture|Դասախոսություն|Лекция
+seminarType|Seminar|Սեմինար|Семинар
+labType|Lab|Լաբորատոր|Лабораторная
+otherType|Other|Այլ|Другое
+attachFile8|Attach file|Կցել ֆայլ|Прикрепить файл
+removeAttachment8|Remove attachment|Հեռացնել կցվածքը|Удалить вложение
+attachmentTooLarge8|Choose a file smaller than 10 MB.|Ընտրեք 10 ՄԲ-ից փոքր ֆայլ։|Выберите файл меньше 10 МБ.
+attachmentReady8|File ready to send|Ֆայլը պատրաստ է ուղարկման|Файл готов к отправке
+attachmentUnavailable8|File is no longer available in this browser.|Ֆայլը հասանելի չէ այս դիտարկչում։|Файл больше недоступен в этом браузере.
+attachmentDemo8|Attachments stay in this browser; they are not sent to classmates.|Կցվածքները մնում են այս դիտարկչում և չեն ուղարկվում համակուրսեցիներին։|Вложения сохраняются в этом браузере и не отправляются одногруппникам.
+openAttachment8|Open attachment|Բացել կցվածքը|Открыть вложение
+fileSize8|Maximum 10 MB|Առավելագույնը՝ 10 ՄԲ|Максимум 10 МБ
 home|Home|Գլխավոր|Главная
 community|Community|Համայնք|Сообщество
 courses|My Courses|Իմ դասերը|Мои курсы
