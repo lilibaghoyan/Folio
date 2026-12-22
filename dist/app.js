@@ -35,6 +35,13 @@ prog|Degree programme|Կրթական ծրագիր|Программа
 year|Year|Կուրս|Курс
 enrol|Enrolled subjects|Ուսումնասիրվող առարկաներ|Мои предметы
 chooseOne|Select at least one subject.|Ընտրեք առնվազն մեկ առարկա։|Выберите хотя бы один предмет.
+zipSelect9|Select|Ընտրել|Выбрать
+zipAll9|Select all|Ընտրել բոլորը|Выбрать все
+zipSelected9|Download selected (.zip)|Ներբեռնել ընտրվածը (.zip)|Скачать выбранные (.zip)
+zipCourse9|Download course (.zip)|Ներբեռնել դասընթացը (.zip)|Скачать курс (.zip)
+zipPreparing9|Preparing archive…|Արխիվը պատրաստվում է…|Подготовка архива…
+zipReady9|Archive ready|Արխիվը պատրաստ է|Архив готов
+zipError9|Archive failed: a file is unavailable or total size exceeds 250 MB.|Չհաջողվեց ստեղծել արխիվը. ֆայլն անհասանելի է կամ չափը գերազանցում է 250 ՄԲ։|Не удалось создать архив: файл недоступен или общий размер превышает 250 МБ.
 ysu|French University in Armenia (UFAR)|Հայաստանում ֆրանսիական համալսարան (ՀՖՀՀ)|Французский университет в Армении (UFAR)
 aua|American University of Armenia|Հայաստանի ամերիկյան համալսարան|Американский университет Армении
 cs|Computer Science|Համակարգչային գիտություն|Информатика
@@ -3193,11 +3200,11 @@ function findCourseFile9(id) { return data.courseFiles?.find(a => a.id === id &&
 function size9(n) { return n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / (1024 * 1024)).toFixed(1) + ' MB'; }
 const sectionKey9 = { personal: 'personalFiles9', official: 'officialFiles9', additional: 'additionalFiles9' };
 const hintKey9 = { personal: 'personalHint9', official: 'officialHint9', additional: 'additionalHint9' };
-function ownFileRow9(a) { return `<div class="courseFileRow9"><span class="fileGlyph9">${icon('file')}</span><div class="fileInfo9">${btn('courseFile9:' + a.id, `<strong>${esc(a.title)}</strong>`, 'fileTitle9')}<small>${esc(a.filename)} · ${size9(a.size)}${a.origin ? ' · ' + esc(a.origin) : ''}</small><small>${chip(t('private'))}${a.storage === 'session' ? ' ' + chip(t('sessionFile9'), 'orange') : ''}</small></div><div class="fileActions9">${ib('courseDownload9:' + a.id, 'download', t('downloadFile'))}${ib('courseDelete9:' + a.id, 'close', t('delete'))}</div></div>`; }
-function sharedCourseRow9(a) { return `<div class="courseFileRow9"><span class="fileGlyph9">${icon('file')}</span><div class="fileInfo9">${btn('localResource:' + a.id, `<strong>${esc(a.title)}</strong>`, 'fileTitle9')}<small>${esc(a.author)} · ${esc(a.kind)}${a.source === 'official' && a.origin ? ' · ' + esc(a.origin) : ''}</small><div class="fileTags9">${a.source === 'official' ? chip(t('sourceUnverified')) : rankBadge(a.author) + ' ' + chip(t('help') + ' ' + voteCount(a.id))}${a.demo ? ' ' + chip(t('demoMaterial')) : ''}</div></div><div class="fileActions9">${bookmark(a.id)}${ib('downloadResource:' + a.id, 'download', t('downloadFile'))}</div></div>`; }
-function catalogCourseRow9(i) { const a = catalog[i]; return `<div class="courseFileRow9"><span class="fileGlyph9">${icon('file')}</span><div class="fileInfo9">${btn('read:' + i, `<strong>${t(a.title)}</strong>`, 'fileTitle9')}<small>${esc(a.author)} · ${t(a.kind)}</small><div class="fileTags9">${a.peer ? rankBadge(a.author) + ' ' : ''}${chip(t('demoMaterial'))}</div></div>${bookmark('r' + i)}</div>`; }
+function ownFileRow9(a) { return `<div class="courseFileRow9">${zipCheck9("own:" + a.id, a.title)}<span class="fileGlyph9">${icon('file')}</span><div class="fileInfo9">${btn('courseFile9:' + a.id, `<strong>${esc(a.title)}</strong>`, 'fileTitle9')}<small>${esc(a.filename)} · ${size9(a.size)}${a.origin ? ' · ' + esc(a.origin) : ''}</small><small>${chip(t('private'))}${a.storage === 'session' ? ' ' + chip(t('sessionFile9'), 'orange') : ''}</small></div><div class="fileActions9">${ib('courseDownload9:' + a.id, 'download', t('downloadFile'))}${ib('courseDelete9:' + a.id, 'close', t('delete'))}</div></div>`; }
+function sharedCourseRow9(a) { return `<div class="courseFileRow9">${zipCheck9("shared:" + a.id, a.title)}<span class="fileGlyph9">${icon('file')}</span><div class="fileInfo9">${btn('localResource:' + a.id, `<strong>${esc(a.title)}</strong>`, 'fileTitle9')}<small>${esc(a.author)} · ${esc(a.kind)}${a.source === 'official' && a.origin ? ' · ' + esc(a.origin) : ''}</small><div class="fileTags9">${a.source === 'official' ? chip(t('sourceUnverified')) : rankBadge(a.author) + ' ' + chip(t('help') + ' ' + voteCount(a.id))}${a.demo ? ' ' + chip(t('demoMaterial')) : ''}</div></div><div class="fileActions9">${bookmark(a.id)}${ib('downloadResource:' + a.id, 'download', t('downloadFile'))}</div></div>`; }
+function catalogCourseRow9(i) { const a = catalog[i]; return `<div class="courseFileRow9">${zipCheck9("catalog:" + i, t(a.title))}<span class="fileGlyph9">${icon('file')}</span><div class="fileInfo9">${btn('read:' + i, `<strong>${t(a.title)}</strong>`, 'fileTitle9')}<small>${esc(a.author)} · ${t(a.kind)}</small><div class="fileTags9">${a.peer ? rankBadge(a.author) + ' ' : ''}${chip(t('demoMaterial'))}</div></div>${bookmark('r' + i)}</div>`; }
 function courseSection9(c, kind) { const own = (data.courseFiles || []).filter(a => a.c === c && a.kind === kind).slice().reverse(); const official = kind === 'official'; const shared = kind === 'personal' ? [] : (data.sharedFiles || []).filter(a => a.c === c && !a.archivedDemo && (a.source === 'official') === official).sort((a, b) => Number(data.saved.includes(b.id)) - Number(data.saved.includes(a.id)) || voteCount(b.id) - voteCount(a.id)); const docs = kind === 'personal' ? [] : catalog.map((a, i) => ({ a, i })).filter(({ a }) => a.c === c && !!a.peer !== official); const rows = [...own.map(ownFileRow9), ...shared.map(sharedCourseRow9), ...docs.map(({ i }) => catalogCourseRow9(i))]; return `<section class="courseFolder9 ${kind}9" id="folder-${kind}"><div class="folderHead9"><span class="folderIcon9">${icon(kind === 'personal' ? 'lock' : kind === 'official' ? 'My Courses' : 'Community')}</span><div><h2>${t(sectionKey9[kind])} <span class="sectionCount7">${rows.length}</span></h2><small>${t(hintKey9[kind])}</small></div>${btn('courseUpload9:' + c + ':' + kind, icon('plus') + t('uploadFiles9'), 'secondary')}</div><div class="folderRows9">${rows.slice(0, 4).join('') || `<p class="folderEmpty9">${t('noCourseFiles9')}</p>`}${rows.length > 4 ? `<details><summary>${t('showMore9')} (${rows.length - 4})</summary>${rows.slice(4).join('')}</details>` : ''}</div>${kind !== 'personal' ? `<div class="folderFoot9">${btn('courseMaterials9:' + c, t('browseCommunity9') + icon('arrow'))}</div>` : ''}</section>`; }
-function courseWorkspace9(c) { const tasks = data.plan.tasks.filter(a => a.c === c); const meetings = (data.plan.timetable || []).filter(m => m.c === c), addedSessions = (data.plan.sessions || []).filter(s => s.c === c); return `<div class="courseWorkspace9">${btn('go:courses', icon('back') + t('allMyCourses9'))}<div class="courseHero9"><div><span class="eyebrow">${courseCode(c)} · ${degree()}</span><h1>${subject(c)}</h1>${demoCategory(subject(c)) === 'algo' ? '<small>Machine Learning</small>' : ''}<p>${t('courseWorkspaceHint9')}</p></div><div class="actions">${btn('space:c' + c, icon('Community') + t('openCommunity'), 'secondary')}${btn('focusCourse:' + c, icon('clock') + t('studyNow'), 'primary')}</div></div><div class="workspaceGrid9"><div class="workspaceMain9"><div class="spread workspaceHeading9"><h2>${t('courseLibrary9')}</h2>${chip(icon('lock') + ' ' + t('privateUploads9'))}</div>${['personal', 'official', 'additional'].map(k => courseSection9(c, k)).join('')}</div><aside class="workspaceAside9"><section class="panel4"><div class="spread"><h2>${t('tasks')} <span class="sectionCount7">${tasks.length}</span></h2></div>${tasks.map(taskRow).join('') || empty()}${btn('newCourse:' + c, icon('plus') + t('new'), 'secondary')}</section><section class="panel4"><h2>${t('courseSchedule9')}</h2>${meetings.length || addedSessions.length ? meetings.slice(0, 6).map(m => `<div class="courseMeeting9"><b>${dateLabel(m.weekday, { weekday: 'long' })} · ${esc(m.start)}–${esc(m.end)}</b><small>${esc(m.room || t('noRoom'))}${m.lecturer ? ' · ' + esc(m.lecturer) : ''}</small></div>`).join('') + addedSessions.slice(-4).map(s => `<div class="courseMeeting9">${btn('manualSession:' + s.id, `<b>${period(s)} · ${esc(s.title)}</b>`, 'fileTitle9')}<small>${esc(s.room || '')}${s.lecturer ? ' · ' + esc(s.lecturer) : ''}</small></div>`).join('') : empty()}${btn('go:planner', t('planner') + icon('arrow'))}</section></aside></div></div>`; }
+function courseWorkspace9(c) { const tasks = data.plan.tasks.filter(a => a.c === c); const meetings = (data.plan.timetable || []).filter(m => m.c === c), addedSessions = (data.plan.sessions || []).filter(s => s.c === c); return `<div class="courseWorkspace9">${btn('go:courses', icon('back') + t('allMyCourses9'))}<div class="courseHero9"><div><span class="eyebrow">${courseCode(c)} · ${degree()}</span><h1>${subject(c)}</h1>${demoCategory(subject(c)) === 'algo' ? '<small>Machine Learning</small>' : ''}<p>${t('courseWorkspaceHint9')}</p></div><div class="actions">${btn('space:c' + c, icon('Community') + t('openCommunity'), 'secondary')}${btn('focusCourse:' + c, icon('clock') + t('studyNow'), 'primary')}</div></div><div class="workspaceGrid9"><div class="workspaceMain9"><div class="spread workspaceHeading9"><h2>${t('courseLibrary9')}</h2>${chip(icon('lock') + ' ' + t('privateUploads9'))}</div>${zipToolbar9(c)}${['personal', 'official', 'additional'].map(k => courseSection9(c, k)).join('')}</div><aside class="workspaceAside9"><section class="panel4"><div class="spread"><h2>${t('tasks')} <span class="sectionCount7">${tasks.length}</span></h2></div>${tasks.map(taskRow).join('') || empty()}${btn('newCourse:' + c, icon('plus') + t('new'), 'secondary')}</section><section class="panel4"><h2>${t('courseSchedule9')}</h2>${meetings.length || addedSessions.length ? meetings.slice(0, 6).map(m => `<div class="courseMeeting9"><b>${dateLabel(m.weekday, { weekday: 'long' })} · ${esc(m.start)}–${esc(m.end)}</b><small>${esc(m.room || t('noRoom'))}${m.lecturer ? ' · ' + esc(m.lecturer) : ''}</small></div>`).join('') + addedSessions.slice(-4).map(s => `<div class="courseMeeting9">${btn('manualSession:' + s.id, `<b>${period(s)} · ${esc(s.title)}</b>`, 'fileTitle9')}<small>${esc(s.room || '')}${s.lecturer ? ' · ' + esc(s.lecturer) : ''}</small></div>`).join('') : empty()}${btn('go:planner', t('planner') + icon('arrow'))}</section></aside></div></div>`; }
 function uploadCourseFiles9(c, kind) { if (!who.enrolled.includes(c) || !sectionKey9[kind])
     return; const owner = data; form('uploadFiles9', `<p><b>${subject(c)}</b> · ${t(sectionKey9[kind])}</p><label class="uploadZone4"><span class="courseGlyph">${icon('file')}</span><b>${t('chooseFiles9')}</b><input name="courseFiles9" type="file" multiple required><small>${t('courseFileLimit9')}</small></label>${kind === 'personal' ? '' : field('fileOrigin9', input('origin', '', 'text', 'maxlength="180"'))}<p>${t('privateUploadsHint9')}</p>`, 'save', f => { const files = f.getAll('courseFiles9').filter(x => x instanceof File && x.size > 0); if (!files.length)
     return 'required'; if (files.some(x => x.size > 25 * 1024 * 1024) || files.length > 10)
@@ -3259,6 +3266,129 @@ async function openCourseFile9(id) { const a = findCourseFile9(id); if (!a)
 function removeCourseFile9(id) { const a = findCourseFile9(id); if (!a)
     return; form('delete', `<p>${t('deleteFile9')} <b>${esc(a.title)}</b></p>`, 'delete', () => { data.courseFiles = (data.courseFiles || []).filter(x => x.id !== id); tempFiles9.delete(id); if (a.storage === 'db')
     void fileDB9('readwrite', s => s.delete(id)).catch(() => { }); updated('deleted'); }); }
+function zipItems9(c) {
+    if (!who.enrolled.includes(c))
+        return [];
+    const folder = (k) => ({ personal: 'Personal files', official: 'Official materials', additional: 'Student materials' })[k];
+    return [...(data.courseFiles || []).filter(a => a.c === c).map(a => ({ key: 'own:' + a.id, folder: folder(a.kind), name: a.filename, load: () => getCourseBlob9(a) })),
+        ...(data.sharedFiles || []).filter(a => a.c === c && !a.archivedDemo).map(a => ({ key: 'shared:' + a.id, folder: folder(a.source === 'official' ? 'official' : 'additional'), name: a.filename, load: async () => { const r = await fetch(a.file); if (!r.ok)
+                throw Error('file'); return r.blob(); } })),
+        ...catalog.map((a, i) => ({ a, i })).filter(({ a }) => a.c === c).map(({ a, i }) => ({ key: 'catalog:' + i, folder: folder(a.peer ? 'additional' : 'official'), name: t(a.title) + '.txt', load: async () => new Blob([t(a.title) + '\n' + a.author + '\n\n' + t(a.text)], { type: 'text/plain;charset=utf-8' }) }))];
+}
+function zipCheck9(key, title) { return '<input type="checkbox" class="zipCheck9" value="' + esc(key) + '" aria-label="' + esc(t('zipSelect9') + ' ' + title) + '">'; }
+function zipToolbar9(c) { const n = zipItems9(c).length; return '<div class="zipToolbar9" data-course="' + c + '"><label><input type="checkbox" id="zipAll9" ' + (n ? '' : 'disabled') + '> ' + t('zipAll9') + '</label><small id="zipCount9" aria-live="polite">0 / ' + n + '</small><div class="actions">' + btn('zipSelected9:' + c, icon('download') + t('zipSelected9'), 'secondary', 'disabled') + btn('zipCourse9:' + c, icon('download') + t('zipCourse9'), 'primary', n ? '' : 'disabled') + '</div><small id="zipStatus9" role="status"></small></div>'; }
+function zipSelection9() { const checks = Array.from(document.querySelectorAll('.zipCheck9')); const n = checks.filter(x => x.checked).length; const all = document.querySelector('#zipAll9'); if (all) {
+    all.checked = n > 0 && n === checks.length;
+    all.indeterminate = n > 0 && n < checks.length;
+} const count = document.querySelector('#zipCount9'); if (count)
+    count.textContent = n + ' / ' + checks.length; const b = document.querySelector('[data-act^="zipSelected9:"]'); if (b)
+    b.disabled = !n || zipBusy9; }
+document.addEventListener('change', e => { const x = e.target; if (x.id === 'zipAll9') {
+    document.querySelectorAll('.zipCheck9').forEach(y => y.checked = x.checked);
+    zipSelection9();
+}
+else if (x.classList.contains('zipCheck9'))
+    zipSelection9(); });
+const crcTable9 = Uint32Array.from({ length: 256 }, (_, i) => { let x = i; for (let j = 0; j < 8; j++)
+    x = (x >>> 1) ^ ((x & 1) ? 0xedb88320 : 0); return x >>> 0; });
+function crcZip9(bytes) { let x = 0xffffffff; for (const b of bytes)
+    x = (x >>> 8) ^ crcTable9[(x ^ b) & 255]; return (x ^ 0xffffffff) >>> 0; }
+function safeZip9(s) { return s.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/^\.+|[. ]+$/g, '').trim().slice(0, 180) || 'file'; }
+function makeZip9(files) {
+    const chunks = [], central = [];
+    let offset = 0, centralSize = 0;
+    const header = (size) => { const b = new Uint8Array(size); return { b, v: new DataView(b.buffer) }; };
+    for (const f of files) {
+        const name = new TextEncoder().encode(f.name), crc = crcZip9(f.bytes), len = f.bytes.length;
+        const l = header(30);
+        l.v.setUint32(0, 0x04034b50, true);
+        l.v.setUint16(4, 20, true);
+        l.v.setUint16(6, 0x800, true);
+        l.v.setUint16(12, 33, true);
+        l.v.setUint32(14, crc, true);
+        l.v.setUint32(18, len, true);
+        l.v.setUint32(22, len, true);
+        l.v.setUint16(26, name.length, true);
+        const c = header(46);
+        c.v.setUint32(0, 0x02014b50, true);
+        c.v.setUint16(4, 20, true);
+        c.v.setUint16(6, 20, true);
+        c.v.setUint16(8, 0x800, true);
+        c.v.setUint16(14, 33, true);
+        c.v.setUint32(16, crc, true);
+        c.v.setUint32(20, len, true);
+        c.v.setUint32(24, len, true);
+        c.v.setUint16(28, name.length, true);
+        c.v.setUint32(42, offset, true);
+        chunks.push(l.b, name, f.bytes);
+        central.push(c.b, name);
+        offset += 30 + name.length + len;
+        centralSize += 46 + name.length;
+    }
+    const end = header(22);
+    end.v.setUint32(0, 0x06054b50, true);
+    end.v.setUint16(8, files.length, true);
+    end.v.setUint16(10, files.length, true);
+    end.v.setUint32(12, centralSize, true);
+    end.v.setUint32(16, offset, true);
+    return new Blob([...chunks, ...central, end.b], { type: 'application/zip' });
+}
+let zipBusy9 = false;
+async function downloadZip9(c, all) {
+    if (zipBusy9 || activeCourse9 !== c)
+        return;
+    const selected = new Set(Array.from(document.querySelectorAll('.zipCheck9:checked')).map(x => x.value));
+    const items = zipItems9(c).filter(x => all || selected.has(x.key));
+    if (!items.length)
+        return;
+    zipBusy9 = true;
+    const status = document.querySelector('#zipStatus9');
+    const buttons = Array.from(document.querySelectorAll('[data-act^="zipSelected9:"],[data-act^="zipCourse9:"]'));
+    buttons.forEach(b => b.disabled = true);
+    try {
+        const files = [], used = new Set();
+        let total = 0;
+        for (const item of items) {
+            if (status)
+                status.textContent = t('zipPreparing9') + ' ' + (files.length + 1) + ' / ' + items.length;
+            const blob = await item.load();
+            if (!blob)
+                throw Error(item.name);
+            total += blob.size;
+            if (total > 250 * 1024 * 1024)
+                throw Error('limit');
+            const base = safeZip9(item.name);
+            let name = item.folder + '/' + base, n = 2;
+            while (used.has(name.toLowerCase())) {
+                const dot = base.lastIndexOf('.');
+                name = item.folder + '/' + (dot > 0 ? base.slice(0, dot) + ' (' + n++ + ')' + base.slice(dot) : base + ' (' + n++ + ')');
+            }
+            used.add(name.toLowerCase());
+            files.push({ name, bytes: new Uint8Array(await blob.arrayBuffer()) });
+        }
+        const url = URL.createObjectURL(makeZip9(files));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = safeZip9(subject(c)) + (all ? ' - course' : ' - selected') + '.zip';
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        if (status)
+            status.textContent = t('zipReady9') + ' (' + files.length + ')';
+    }
+    catch (e) {
+        console.error(e);
+        if (status)
+            status.textContent = t('zipError9');
+        toast(t('zipError9'));
+    }
+    finally {
+        zipBusy9 = false;
+        buttons.forEach(b => b.disabled = false);
+        zipSelection9();
+    }
+}
 function defaultStart(d) {
     return Math.max(now, Math.max(0, d) * 96 + windowFor(data.plan, Math.max(0, d)).s);
 }
@@ -3507,6 +3637,12 @@ document.addEventListener("click", (e) => {
             break;
         case "courseFile9":
             void openCourseFile9(arg);
+            break;
+        case "zipSelected9":
+            void downloadZip9(n, false);
+            break;
+        case "zipCourse9":
+            void downloadZip9(n, true);
             break;
         case "courseDownload9":
             void downloadCourseFile9(arg);
