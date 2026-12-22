@@ -1,0 +1,41 @@
+name: Course ZIP validation
+on:
+  push:
+    branches: [feature/course-zip]
+    paths: ['.github/workflows/course-zip.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: |
+          node <<'JS'
+          const fs=require('fs'),vm=require('vm');
+          const s=fs.readFileSync('dist/app.js','utf8');
+          const start=s.indexOf('const crcTable9');
+          const end=s.indexOf('let zipBusy9',start);
+          const ctx={Blob,TextEncoder,Uint8Array,Uint32Array,DataView};
+          vm.createContext(ctx);
+          vm.runInContext(s.slice(start,end),ctx);
+          (async()=>{const b=ctx.makeZip9([{name:'Personal files/test.txt',bytes:new TextEncoder().encode('Folio test')},{name:'Student materials/Հայ.txt',bytes:new Uint8Array([0,1,255])}]);fs.writeFileSync('/tmp/folio.zip',Buffer.from(await b.arrayBuffer()));})().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+          python - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('/tmp/folio.zip') as z:
+              assert z.testzip() is None
+              assert z.read('Personal files/test.txt') == b'Folio test'
+              assert z.read('Student materials/Հայ.txt') == bytes([0,1,255])
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist
+          git commit -m "Build course ZIP feature"
+          git push
