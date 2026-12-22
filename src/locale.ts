@@ -34,6 +34,13 @@ prog|Degree programme|Կրթական ծրագիր|Программа
 year|Year|Կուրս|Курс
 enrol|Enrolled subjects|Ուսումնասիրվող առարկաներ|Мои предметы
 chooseOne|Select at least one subject.|Ընտրեք առնվազն մեկ առարկա։|Выберите хотя бы один предмет.
+zipSelect9|Select|Ընտրել|Выбрать
+zipAll9|Select all|Ընտրել բոլորը|Выбрать все
+zipSelected9|Download selected (.zip)|Ներբեռնել ընտրվածը (.zip)|Скачать выбранные (.zip)
+zipCourse9|Download course (.zip)|Ներբեռնել դասընթացը (.zip)|Скачать курс (.zip)
+zipPreparing9|Preparing archive…|Արխիվը պատրաստվում է…|Подготовка архива…
+zipReady9|Archive ready|Արխիվը պատրաստ է|Архив готов
+zipError9|Archive failed: a file is unavailable or total size exceeds 250 MB.|Չհաջողվեց ստեղծել արխիվը. ֆայլն անհասանելի է կամ չափը գերազանցում է 250 ՄԲ։|Не удалось создать архив: файл недоступен или общий размер превышает 250 МБ.
 ysu|French University in Armenia (UFAR)|Հայաստանում ֆրանսիական համալսարան (ՀՖՀՀ)|Французский университет в Армении (UFAR)
 aua|American University of Armenia|Հայաստանի ամերիկյան համալսարան|Американский университет Армении
 cs|Computer Science|Համակարգչային գիտություն|Информатика
