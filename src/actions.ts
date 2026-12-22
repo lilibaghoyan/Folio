@@ -183,6 +183,8 @@ document.addEventListener("click", (e) => {
       activeCourse9=n;go("courses");break;
     case "courseUpload9": uploadCourseFiles9(n,k as CourseFileKind);break;
     case "courseFile9": void openCourseFile9(arg);break;
+    case "zipSelected9": void downloadZip9(n,false);break;
+    case "zipCourse9": void downloadZip9(n,true);break;
     case "courseDownload9": void downloadCourseFile9(arg);break;
     case "courseDelete9": removeCourseFile9(arg);break;
     case "coursePlan9": {const a=findCourseFile9(arg);if(a)planResource9(a.c,a.title);break;}
